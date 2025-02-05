@@ -3,6 +3,6 @@ from django.db import models
 
 # Create your models here.
 
-class CustomUser(AbstractUser):
+class User(AbstractUser):
     ROLE_CHOICES = (('admin','Admin'), ('normal', 'Normal'), ('premium', 'Premium'))
-    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='user') 
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='normal') 
