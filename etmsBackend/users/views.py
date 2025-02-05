@@ -1,6 +1,13 @@
 from django.shortcuts import render,HttpResponse
+from django.views.generic import CreateView
+# from rest_framework import generics
+from users.models import CustomUser
 
 # Create your views here.
 
-def home(self):
-    return HttpResponse('<h1>Hello Test</h1>')
+class UserCreateView(CreateView):
+    pass
+    model = CustomUser
+    fields = ['name', 'email','role']
+
+
