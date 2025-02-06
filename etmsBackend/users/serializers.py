@@ -1,44 +1,32 @@
-# # from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-# from rest_framework import serializers
-# from .models import User
+from rest_framework import serializers
+from .models import User
 
-# # class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
-# #     def validate(self, attrs):
-# #         data = super().validate(attrs)
-# #         data['role'] = self.user.role
-# #         return data
+class RegisterUserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id', 'first_name', 'last_name', 'email', 'password']
+        extra_kwargs = {"password": {"write_only": True}}
+
+    def create(self, validated_data):
+        email = validated_data.get('email')
+        first_name = validated_data.get('first_name')
+        last_name = validated_data.get('last_name')
+        password = validated_data.get('password')
+        validated_data['username'] = email  # Set email as username
+
+        # Create user with the provided fields
+        user = User.objects.create_user(
+            email=email,
+            first_name=first_name,
+            last_name=last_name,
+            password=password,
+            username=email,
+        )
+        return user
 
 
-# class UserSerializer(serializers.ModelSerializer):
-#     name = serializers.SerializerMethodField(read_only=True)
-
-#     class Meta:
-#         model = User
-#         fields = ['id','username', 'email', 'name', 'token',]
-
-#     def get_name(self, obj):
-#         firstname = obj.first_name
-#         lastname = obj.last_name
-#         name = firstname + ' ' + lastname
-#         if name == '':
-#             name = obj.email[:5]
-#         return name
-
-# class RegisterUserSerializer(serializers.ModelSerializer):
-#     name = serializers.CharField(write_only=True)
-#     class Meta:
-#         model = User
-#         fields = ['email', 'password', 'name']
-
-#         def create(self, validated_data):
-#             user = User.objects.create_user(
-#                 username=validated_data['username'],
-#                 email=validated_data['email'],
-#                 name=validated_data['name'],
-#                 password=validated_data['password'],
-#                 role=validated_data.get('role', 'normal')
-#             )
-#             return user
-    
-    
-    
+class LoginUserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['email', 'password']
+        extra_kwargs = {"password": {"write_only": True}}
