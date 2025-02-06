@@ -1,5 +1,11 @@
+import Forms from "../components/Forms";
+
 function Login() {
-    return <div></div>;
+    return (
+        <div>
+            <Forms />
+        </div>
+    );
 }
 
 export default Login;
