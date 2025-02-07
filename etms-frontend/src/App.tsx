@@ -1,14 +1,32 @@
 import "./App.css";
-import Dashboard from "./pages/Dashboard";
-import Login from "./pages/Login";
-import SignUp from "./pages/SignUp";
+import LoginForm from "./pages/LoginForm";
+import SignUpForm from "./pages/SignUpForm";
+import Home from "./pages/Home";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+
+const PrivateRoute = ({ children }: { children: JSX.Element }) => {
+    const { userInfo } = useSelector((state: any) => state.auth);
+    return userInfo ? children : <Navigate to="/login" />;
+};
 
 function App() {
     return (
         <>
-            <Dashboard />
-            <Login />
-            <SignUp />
+            <BrowserRouter>
+                <Routes>
+                    <Route
+                        path="/"
+                        element={
+                            <PrivateRoute>
+                                <Home />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route path="/login" element={<LoginForm />} />
+                    <Route path="/signup" element={<SignUpForm />} />
+                </Routes>
+            </BrowserRouter>
         </>
     );
 }

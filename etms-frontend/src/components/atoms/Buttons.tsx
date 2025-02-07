@@ -3,7 +3,7 @@ import { ElementType } from "react";
 interface ButtonProps {
     text: string;
     Icon?: ElementType;
-    onClick: () => void;
+    // onClick: () => void;
     type?: "button" | "submit" | "reset";
     className?: string;
 }
@@ -11,12 +11,12 @@ interface ButtonProps {
 function Buttons({
     text,
     Icon,
-    onClick,
+    // onClick,
     type = "button",
     className,
 }: ButtonProps) {
     return (
-        <button className={`${className}`} type={type} onClick={onClick}>
+        <button className={`${className}`} type={type}>
             {text}
             {Icon && <Icon />}
         </button>

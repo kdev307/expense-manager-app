@@ -13,7 +13,7 @@ function Inputs({ type, placeholder, value, onChange, className }: InputProps) {
             placeholder={placeholder}
             value={value}
             onChange={onChange}
-            className={`${className}`}
+            className={`w-full p-4 text-lg my-4 mx-0 box-border border rounded-md border-[#ccc] text-[#000] bg-[#f8f6f6] ${className}`}
         />
     );
 }
