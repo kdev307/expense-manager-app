@@ -21,8 +21,9 @@ export const authReducer = (state = initialState, action: any) => {
             return { ...state, loading: true, error: null };
 
         case AUTH_LOGIN_SUCCESS:
-        case AUTH_SIGNUP_SUCCESS:
             return { ...state, loading: false, userInfo: action.payload };
+        case AUTH_SIGNUP_SUCCESS:
+            return { ...state, loading: false };
 
         case AUTH_LOGIN_FAIL:
         case AUTH_SIGNUP_FAIL:

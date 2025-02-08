@@ -9,8 +9,15 @@ const API = axios.create({
 });
 
 export const getAuthHeaders = () => {
-    const token = localStorage.getItem("token");
-    return token ? { Authorization: `Bearer ${token}` } : {};
+    const token = localStorage.getItem("access");
+    // console.log("Token used for API requests:", localStorage.getItem("access"));
+
+    if (!token) {
+        console.warn("No auth token found! User might be logged out.");
+        return {};
+    }
+    // console.log("🛠️ Using token:", token);
+    return { Authorization: `Bearer ${token}` };
 };
 
 export default API;

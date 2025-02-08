@@ -1,7 +1,7 @@
 from django.urls import path, include
 # from .views import CustomTokenObtainView
 # from rest_framework_simplejwt.views import TokenRefreshView
-from .views import RegisterUserView, LoginUserView
+from .views import RegisterUserView, LoginUserView, UserProfileView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 urlpatterns = [
@@ -14,4 +14,5 @@ urlpatterns = [
     path('register/', RegisterUserView.as_view(), name='register_user'),
     path('login/', LoginUserView.as_view(), name='login_user'),  # JWT login
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('profile/', UserProfileView.as_view(), name='user_data'),
 ]

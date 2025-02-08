@@ -47,7 +47,8 @@ export const loginUser =
             });
 
             // Store token
-            localStorage.setItem("token", data.token);
+            localStorage.setItem("access", data.access);
+            localStorage.setItem("refresh", data.refresh);
             localStorage.setItem("userInfo", JSON.stringify(data));
 
             dispatch({ type: AUTH_LOGIN_SUCCESS, payload: data });
@@ -60,6 +61,8 @@ export const loginUser =
     };
 
 export const logoutUser = () => (dispatch) => {
-    localStorage.removeItem("token");
+    localStorage.removeItem("access");
+    localStorage.removeItem("refresh");
+    localStorage.removeItem("userInfo");
     dispatch({ type: AUTH_LOGOUT });
 };

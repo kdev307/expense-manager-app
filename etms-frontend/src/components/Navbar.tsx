@@ -1,37 +1,63 @@
-import { useDispatch, useSelector } from "react-redux";
-import Buttons from "./atoms/Buttons";
+import { useSelector } from "react-redux";
+import { useState } from "react";
+import { Close, Menu } from "@mui/icons-material";
 import Subheadings from "./atoms/Subheadings";
-import { Logout, Menu } from "@mui/icons-material";
-import { useNavigate } from "react-router-dom";
-import { logoutUser } from "../actions/authActions";
+import SideNav from "./SideNav";
 
 function Navbar() {
     const { userInfo } = useSelector((state: any) => state.auth);
-    const dispatch = useDispatch();
-    const navigate = useNavigate();
-
-    const handleLogout = () => {
-        dispatch(logoutUser());
-        navigate("/login");
-    };
+    const [menuOpen, setMenuOpen] = useState(false);
 
     return (
-        <nav className=" p-4 px-8">
-            <span>
-                Hey,
-                <Subheadings subHeading={userInfo ? userInfo.name : ""} />
-            </span>
-            <Menu />
-            <div onClick={handleLogout}>
-                <Buttons
-                    text="Logout"
-                    Icon={Logout}
-                    type="submit"
-                    // onClick={handleLogout}
-                    className="w-full bg-blue-500 text-white p-2 rounded-lg"
-                />
+        <>
+            {/* Full-width Navbar */}
+            <nav className="w-full fixed top-0 left-0 flex items-center justify-between px-8 py-4 bg-white shadow-md z-50">
+                {/* User Greeting */}
+                <span className="flex items-center gap-4 text-[1.8rem] font-medium">
+                    Hey,
+                    <Subheadings
+                        subHeading={
+                            userInfo
+                                ? userInfo.user.name.split(" ")[0]
+                                : "Guest"
+                        }
+                    />
+                </span>
+
+                {/* Menu Toggle Button */}
+                <button
+                    onClick={() => setMenuOpen((prev) => !prev)}
+                    className="focus:outline-none"
+                >
+                    {menuOpen ? (
+                        <Close
+                            style={{ fontSize: "3.2rem", color: "#ddd" }}
+                            className="text-gray-700"
+                        />
+                    ) : (
+                        <Menu
+                            style={{ fontSize: "3.2rem", color: "#ddd" }}
+                            className="text-gray-700"
+                        />
+                    )}
+                </button>
+            </nav>
+
+            <div
+                className={`fixed top-24 right-0 h-full w-[100%] max-w-lg bg-white shadow-lg transform ${
+                    menuOpen ? "translate-x-0" : "translate-x-full"
+                } transition-transform duration-300 ease-in-out`}
+            >
+                <SideNav />
             </div>
-        </nav>
+
+            {menuOpen && (
+                <div
+                    className="fixed top-0 left-0 w- h-full  bg-opacity-50 transition-opacity duration-300"
+                    onClick={() => setMenuOpen(false)}
+                ></div>
+            )}
+        </>
     );
 }
 

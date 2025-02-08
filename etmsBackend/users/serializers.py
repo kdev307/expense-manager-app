@@ -1,6 +1,23 @@
 from rest_framework import serializers
 from .models import User
 
+class UserSerializer(serializers.ModelSerializer):
+    name = serializers.SerializerMethodField(read_only=True)
+
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'email', 'name', 'role', 'token', 
+                ]
+
+    def get_name(self, obj):
+        firstname = obj.first_name
+        lastname = obj.last_name
+        name = firstname + ' ' + lastname
+        if name == '':
+            name = obj.email[:5]
+        return name
+
+
 class RegisterUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
@@ -28,5 +45,5 @@ class RegisterUserSerializer(serializers.ModelSerializer):
 class LoginUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['email', 'password']
-        extra_kwargs = {"password": {"write_only": True}}
+        fields = ['id', 'first_name', 'last_name', 'email', 'username', 'role']
+

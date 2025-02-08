@@ -15,12 +15,12 @@ const SignupForm = () => {
         (state: any) => state.auth
     );
 
-    const [firstName, setFirstName] = useState("");
-    const [lastName, setLastName] = useState("");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
-    const [passwordError, setPasswordError] = useState("");
+    const [firstName, setFirstName] = useState<string>("");
+    const [lastName, setLastName] = useState<string>("");
+    const [email, setEmail] = useState<string>("");
+    const [password, setPassword] = useState<string>("");
+    const [confirmPassword, setConfirmPassword] = useState<string>("");
+    const [passwordError, setPasswordError] = useState<string>("");
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -82,6 +82,9 @@ const SignupForm = () => {
                 {loading && <Loader />}
                 <Buttons text="Register" Icon={AppRegistration} type="submit" />
             </form>
+            <p>
+                Already have an account? <a href="/login">Login</a>
+            </p>
         </div>
     );
 };

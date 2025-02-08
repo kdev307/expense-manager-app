@@ -16,9 +16,12 @@ function Buttons({
     className,
 }: ButtonProps) {
     return (
-        <button className={`${className}`} type={type}>
+        <button
+            className={`bg-[var(--primary-background)] text-[var(--primary-foreground)] ${className}`}
+            type={type}
+        >
             {text}
-            {Icon && <Icon />}
+            {Icon && <Icon style={{ fontSize: "2.8rem" }} />}
         </button>
     );
 }

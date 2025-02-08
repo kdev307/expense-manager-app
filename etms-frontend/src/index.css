@@ -23,13 +23,16 @@ body {
     min-height: 100vh;
 }
 
-h1 {
-    font-size: 3.2em;
+/* h1 {
+    font-size: 3.2rem;
     line-height: 1.1;
-}
+} */
 
 button {
     background-color: var(--primary-foreground);
     color: var(--primary-background);
-    padding: 1rem;
+    padding: 0.6rem 1.2rem;
+    margin: 1rem;
+    font-size: 1.8rem;
+    border-radius: 1.2rem;
 }

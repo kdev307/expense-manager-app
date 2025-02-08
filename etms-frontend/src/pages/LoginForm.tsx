@@ -15,19 +15,19 @@ function LoginForm() {
         (state: any) => state.auth
     );
 
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
+    const [email, setEmail] = useState<string>("");
+    const [password, setPassword] = useState<string>("");
 
-    // useEffect(() => {
-    //     if (userInfo) {
-    //     }
-    // }, [userInfo, navigate]);
+    useEffect(() => {
+        if (userInfo) {
+            navigate("/");
+        }
+    }, [userInfo, navigate]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         console.log("Submitting login form:", { email, password });
         dispatch(loginUser(email, password));
-        navigate("/");
     };
 
     return (
