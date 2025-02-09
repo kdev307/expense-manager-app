@@ -7,8 +7,6 @@ import {
     AUTH_SIGNUP_SUCCESS,
     AUTH_SIGNUP_REQUEST,
 } from "../constants/authConstants";
-// import { ACCESS_TOKEN } from "../constants/tokenConstants";
-// import { Dispatch } from "redux";
 import API from "../../api";
 
 export const signupUser =
@@ -25,9 +23,15 @@ export const signupUser =
                 password,
             };
 
-            const { data } = await API.post(`/users/register/`, requestData);
+            const { data, status } = await API.post(
+                `/users/register/`,
+                requestData
+            );
 
-            dispatch({ type: AUTH_SIGNUP_SUCCESS, payload: data });
+            if (status === 201) {
+                dispatch({ type: AUTH_SIGNUP_SUCCESS, payload: data });
+                return status;
+            }
         } catch (error: any) {
             dispatch({
                 type: AUTH_SIGNUP_FAIL,

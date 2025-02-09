@@ -25,22 +25,22 @@ function Navbar() {
                 </span>
 
                 {/* Menu Toggle Button */}
-                <button
+                <div
                     onClick={() => setMenuOpen((prev) => !prev)}
-                    className="focus:outline-none"
+                    className="focus:outline-none p-4"
                 >
                     {menuOpen ? (
                         <Close
-                            style={{ fontSize: "3.2rem", color: "#ddd" }}
-                            className="text-gray-700"
+                            style={{ fontSize: "3.6rem" }}
+                            className="text-gray-700 bg-none"
                         />
                     ) : (
                         <Menu
-                            style={{ fontSize: "3.2rem", color: "#ddd" }}
+                            style={{ fontSize: "3.6rem" }}
                             className="text-gray-700"
                         />
                     )}
-                </button>
+                </div>
             </nav>
 
             <div

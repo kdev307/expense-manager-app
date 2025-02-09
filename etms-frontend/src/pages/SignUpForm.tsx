@@ -1,12 +1,14 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { signupUser } from "../actions/authActions";
 import Buttons from "../components/atoms/Buttons";
 import Inputs from "../components/atoms/Inputs";
 import Labels from "../components/atoms/Labels";
 import { AppRegistration } from "@mui/icons-material";
 import Loader from "../components/atoms/Loader";
+import Errors from "../components/atoms/Errors";
+import Subheadings from "../components/atoms/Subheadings";
 
 const SignupForm = () => {
     const dispatch = useDispatch();
@@ -31,22 +33,27 @@ const SignupForm = () => {
             return;
         }
 
-        dispatch(signupUser(firstName, lastName, email, password));
-        navigate("/login");
+        const status = dispatch(
+            signupUser(firstName, lastName, email, password)
+        );
+        if (Number(status) === 201) navigate("/login");
     };
 
     return (
-        <div className="max-w-md mx-auto p-6 bg-white shadow-md rounded-lg">
-            <h2 className="text-center text-2xl font-semibold mb-4">Sign Up</h2>
-            {error && <p className="text-red-500 text-center">{error}</p>}
-            {passwordError && (
-                <p className="text-red-500 text-center">{passwordError}</p>
-            )}
+        <div className="w-xl mx-auto my-36 p-6 bg-white shadow-lg rounded-lg">
+            {/* <h2 className="text-center text-2xl font-semibold mb-4">Sign Up</h2> */}
+            <Subheadings subHeading="Sign Up" />
+            {error && <Errors error={error} />}
+            {passwordError && <Errors error={passwordError} />}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form
+                onSubmit={handleSubmit}
+                className="w-full flex flex-col items-center justify-center gap-4 py-6 px-12"
+            >
                 <Labels text="First Name" htmlFor="firstName" />
                 <Inputs
                     type="text"
+                    placeholder="John"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                 />
@@ -54,6 +61,7 @@ const SignupForm = () => {
                 <Labels text="Last Name" htmlFor="lastName" />
                 <Inputs
                     type="text"
+                    placeholder="Doe"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                 />
@@ -61,6 +69,7 @@ const SignupForm = () => {
                 <Labels text="Email" htmlFor="email" />
                 <Inputs
                     type="email"
+                    placeholder="john.doe@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                 />
@@ -68,6 +77,7 @@ const SignupForm = () => {
                 <Labels text="Password" htmlFor="password" />
                 <Inputs
                     type="password"
+                    placeholder="Enter password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                 />
@@ -75,15 +85,24 @@ const SignupForm = () => {
                 <Labels text="Confirm Password" htmlFor="confirmPassword" />
                 <Inputs
                     type="password"
+                    placeholder="Re-enter password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                 />
 
                 {loading && <Loader />}
-                <Buttons text="Register" Icon={AppRegistration} type="submit" />
+                <Buttons
+                    text="Register"
+                    Icon={AppRegistration}
+                    type="submit"
+                    className="flex items-center justify-center gap-4"
+                />
             </form>
-            <p>
-                Already have an account? <a href="/login">Login</a>
+            <p className="text-2xl">
+                Already have an account ?{" "}
+                <Link to="/login" className=" font-semibold">
+                    Log In
+                </Link>
             </p>
         </div>
     );

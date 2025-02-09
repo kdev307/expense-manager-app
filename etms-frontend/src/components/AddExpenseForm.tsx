@@ -28,7 +28,7 @@ function AddExpenseForm({
     const dispatch = useDispatch();
     const { categories } = useSelector((state: any) => state.categories) || {
         categories: [],
-    }; // ✅ Prevents crash if `categories` is undefined
+    };
 
     const [title, setTitle] = useState<string>("");
     const [category, setCategory] = useState<number>(1);
@@ -52,41 +52,37 @@ function AddExpenseForm({
             amount,
         });
 
-        // ✅ Reset form only after successful submission
         setTitle("");
         setCategory(1);
         setAmount(0);
-        toggleExpenseForm();
+        setImmediate(() => toggleExpenseForm());
+        // toggleExpenseForm();
     };
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-opacity-50 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-opacity-50 backdrop-blur-sm "
             onClick={toggleExpenseForm}
         >
             <div
-                className="relative w-11/12 max-w-2xl bg-white rounded-lg p-8 border-2 border-[#333]"
-                onClick={(e) => e.stopPropagation()} // ✅ Prevents modal from closing when clicking inside
+                className="relative w-11/12 max-w-2xl bg-white rounded-lg p-12 border-2 border-[#333]"
+                onClick={(e) => e.stopPropagation()}
             >
-                {/* Close Button */}
-                <button
-                    className="absolute top-4 right-8 text-4xl text-[#014210] hover:text-red-500"
+                <div
+                    className="absolute top-4 right-8 text-4xl text-[#222]"
                     onClick={toggleExpenseForm}
                 >
-                    <Close fontSize="large" />
-                </button>
+                    <Close style={{ fontSize: "3.2rem" }} />
+                </div>
 
-                {/* Title with Icon */}
-                <h1 className="text-5xl text-[#014210] font-bold text-center flex items-center gap-4 justify-center">
+                <h1 className="text-5xl text-[#222] font-bold text-center flex items-center gap-4 justify-center">
                     {editingExpense ? "Edit Expense" : "Add Expense"}
                 </h1>
 
-                {/* Expense Form */}
                 <form
                     onSubmit={handleSubmit}
-                    className="flex flex-col gap-6 mt-6"
+                    className="flex flex-col items-center justify-center gap-6 mt-6"
                 >
-                    {/* Title Input */}
                     <div>
                         <Labels text="Title" htmlFor="title" />
                         <Inputs
@@ -96,19 +92,16 @@ function AddExpenseForm({
                         />
                     </div>
 
-                    {/* Category Dropdown */}
                     <div>
                         <Labels text="Category" htmlFor="category" />
                         <Dropdown
                             id="category"
-                            label="Category"
                             options={categories}
                             value={category}
                             onChange={setCategory}
                         />
                     </div>
 
-                    {/* Amount Input */}
                     <div>
                         <Labels text="Amount" htmlFor="amount" />
                         <Inputs
@@ -118,7 +111,6 @@ function AddExpenseForm({
                         />
                     </div>
 
-                    {/* Submit Button */}
                     <Buttons
                         text={editingExpense ? "Update Expense" : "Add Expense"}
                         Icon={editingExpense ? Edit : Add}

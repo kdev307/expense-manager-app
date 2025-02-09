@@ -17,11 +17,11 @@ function Buttons({
 }: ButtonProps) {
     return (
         <button
-            className={`bg-[var(--primary-background)] text-[var(--primary-foreground)] ${className}`}
+            className={`flex items-center justify-center gap-4 w-full -mx-4 my-8 font-bold text-3xl ${className}`}
             type={type}
         >
             {text}
-            {Icon && <Icon style={{ fontSize: "2.8rem" }} />}
+            {Icon && <Icon style={{ fontSize: "2.4rem" }} />}
         </button>
     );
 }
