@@ -4,6 +4,7 @@ import SignUpForm from "./pages/SignUpForm";
 import Home from "./pages/Home";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+import ManageFriends from "./pages/ManageFriends";
 
 const PrivateRoute = ({ children }: { children: JSX.Element }) => {
     const { userInfo } = useSelector((state: any) => state.auth);
@@ -20,6 +21,14 @@ function App() {
                         element={
                             <PrivateRoute>
                                 <Home />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/manage-friends"
+                        element={
+                            <PrivateRoute>
+                                <ManageFriends />
                             </PrivateRoute>
                         }
                     />

@@ -1,6 +1,5 @@
 from django.urls import path, include
 # from .views import CustomTokenObtainView
-# from rest_framework_simplejwt.views import TokenRefreshView
 from .views import RegisterUserView, LoginUserView, UserProfileView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 

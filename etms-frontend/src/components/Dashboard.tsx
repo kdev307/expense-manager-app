@@ -8,7 +8,7 @@ import {
     HealthAndSafety,
     Movie,
     QuestionMark,
-    Receipt,
+    ReceiptLong,
     Restaurant,
     SentimentNeutral,
     SentimentVeryDissatisfied,
@@ -43,7 +43,7 @@ const categoryIcons: { [key: string]: React.ReactNode } = {
     Entertainment: <Movie style={{ fontSize: "3.6rem" }} />,
     Transport: <Commute style={{ fontSize: "3.6rem" }} />,
     Shopping: <Store style={{ fontSize: "3.6rem" }} />,
-    Bills: <Receipt style={{ fontSize: "3.6rem" }} />,
+    Bills: <ReceiptLong style={{ fontSize: "3.6rem" }} />,
     Health: <HealthAndSafety style={{ fontSize: "3.6rem" }} />,
     Event: <Event style={{ fontSize: "3.6rem" }} />,
 };
@@ -54,6 +54,11 @@ function Dashboard() {
     const { expenses, loading, error } = useSelector(
         (state: any) => state.expenses
     );
+
+    const { categories } = useSelector((state: any) => state.categories) || {
+        categories: [],
+    };
+
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
     const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
     const { total, categoryList } = getMonthlySpending(expenses);
@@ -105,10 +110,10 @@ function Dashboard() {
                     Expense Dashboard
                 </h1>
                 <div className="p-6 w-full flex items-center justify-evenly gap-8 shadow-md rounded-md border-r-4 border-[#014210]">
-                    <h2 className="font-semibold text-6xl">
+                    <h2 className="font-semibold text-6xl w-full">
                         {getCurrentMonth() + "'s Expenses"}
                     </h2>
-                    <div className="flex flex-col items-center justify-center gap-8">
+                    <div className="flex flex-col items-center justify-center gap-8 w-full">
                         {Number(total) === 0 && (
                             <h3 className="text-2xl font-normal flex flex-col items-center justify-center gap-4">
                                 <>
@@ -227,12 +232,14 @@ function ExpenseCard({ expenseData, onEdit, onDelete }: ExpenseCardProps) {
                 <div
                     onClick={onEdit}
                     // className="text-blue-500 hover:text-blue-700"
+                    className="cursor-pointer"
                 >
                     <Edit style={{ fontSize: "3.2rem" }} />
                 </div>
                 <div
                     onClick={onDelete}
                     // className="text-red-500 hover:text-red-700"
+                    className="cursor-pointer"
                 >
                     <Delete style={{ fontSize: "3.2rem" }} />
                 </div>
