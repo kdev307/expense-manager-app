@@ -1,0 +1,26 @@
+{% extends 'admin/base.html' %}
+
+{% load unfold %}
+
+{% block title %}Overview | {{ site_title }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+    {% component "unfold/components/container.html" %}
+        <div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin-bottom: 1.5rem">
+            {% for statistic in statistics %}
+                {% component "unfold/components/card.html" %}
+                    {% component "unfold/components/text.html" %}{{ statistic.label }}{% endcomponent %}
+                    {% component "unfold/components/title.html" with class="text-2xl" %}{{ statistic.value }}{% endcomponent %}
+                    {% component "unfold/components/text.html" %}{{ statistic.note }}{% endcomponent %}
+                {% endcomponent %}
+            {% endfor %}
+        </div>
+        {% component "unfold/components/card.html" with title="Recent expenses" %}
+            {% component "unfold/components/table.html" with table=recent_expenses card_included=1 striped=1 %}{% endcomponent %}
+        {% endcomponent %}
+    {% endcomponent %}
+{% endblock %}

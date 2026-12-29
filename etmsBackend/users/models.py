@@ -10,4 +10,6 @@ class User(AbstractUser):
         unique=True,
         error_messages={'unique': 'An account with this email already exists.'},
     )
+    # Google's permanent ID for the user. Emails can change, this does not.
+    google_id = models.CharField(max_length=255, unique=True, null=True, blank=True, editable=False)
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='normal') 

@@ -10,6 +10,9 @@ dependencies = [
     "django-cors-headers>=4.9",
     "django-environ>=0.14",
     "psycopg[binary]>=3.3",
+    "django-unfold>=0.113.0",
+    "google-auth>=2.63.7",
+    "requests>=2.34.2",
 ]
 
 [tool.uv]

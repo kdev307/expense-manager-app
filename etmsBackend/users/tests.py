@@ -1,7 +1,14 @@
 import contextlib
 import io
+from unittest import mock
 
+from django.core.management import CommandError, call_command
+from django.test import TestCase, override_settings
+from django.utils import timezone
+from google.auth.exceptions import TransportError
 from rest_framework.test import APITestCase
+
+from expenses.models import Category, Expense
 
 from .models import User
 
@@ -79,3 +86,120 @@ class LoginTests(APITestCase):
         response = self.client.post("/users/token/refresh/", {"refresh": login.data["refresh"]})
         self.assertEqual(response.status_code, 200)
         self.assertIn("access", response.data)
+
+
+@override_settings(GOOGLE_CLIENT_ID="test-client-id")
+class GoogleLoginTests(APITestCase):
+    DETAILS = {
+        "sub": "google-123", "email": "jo@example.com", "email_verified": True,
+        "given_name": "Jo", "family_name": "Doe",
+    }
+
+    def log_in(self, details=None, error=None, **data):
+        with mock.patch(
+            "users.google.id_token.verify_oauth2_token",
+            return_value={**self.DETAILS, **(details or {})}, side_effect=error,
+        ) as verify:
+            response = self.client.post("/users/google/", {"credential": "token", **data})
+        if verify.called:
+            self.assertEqual(verify.call_args.args[2], "test-client-id")
+        return response
+
+    def test_first_login_creates_an_account_and_the_next_reuses_it(self):
+        response = self.log_in()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["user"]["name"], "Jo Doe")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {response.data['access']}")
+        self.assertEqual(self.client.get("/users/profile/").status_code, 200)
+
+        # Still the same account after the Google email changes
+        self.assertEqual(self.log_in({"email": "new@example.com"}).status_code, 200)
+        self.assertFalse(User.objects.get().has_usable_password())
+
+    def test_existing_account_is_only_connected_with_its_password(self):
+        user = User.objects.create_user(username="Jo@example.com", email="Jo@example.com", password=PASSWORD)
+        self.assertEqual(self.log_in().status_code, 409)
+        response = self.log_in(password="wrong")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data["password"], ["Wrong password."])
+        user.refresh_from_db()
+        self.assertIsNone(user.google_id)
+
+        self.assertEqual(self.log_in(password=PASSWORD).data["user"]["id"], user.id)
+        self.assertEqual(self.log_in().data["user"]["id"], user.id)
+
+    def test_untrusted_logins_are_rejected(self):
+        self.assertEqual(self.log_in(error=ValueError("bad token")).status_code, 403)
+        self.assertEqual(self.log_in({"email_verified": False}).status_code, 403)
+        self.assertEqual(self.client.post("/users/google/", {}).status_code, 400)
+        self.assertFalse(User.objects.exists())
+
+    def test_a_real_check_rejects_a_forged_token(self):
+        response = self.client.post("/users/google/", {"credential": "not-a-token"})
+        self.assertIn(response.status_code, [403, 503]) # 503 without internet access
+        self.assertFalse(User.objects.exists())
+
+    def test_disabled_accounts_cannot_log_in(self):
+        self.log_in()
+        User.objects.update(is_active=False)
+        self.assertEqual(self.log_in().status_code, 403)
+
+    def test_google_being_down_is_not_a_failed_login(self):
+        self.assertEqual(self.log_in(error=TransportError()).status_code, 503)
+
+    def test_it_is_optional(self):
+        self.assertEqual(self.client.get("/users/google/").data, {"client_id": "test-client-id"})
+        with override_settings(GOOGLE_CLIENT_ID=""):
+            self.assertEqual(self.client.get("/users/google/").data, {"client_id": None})
+            self.assertEqual(self.log_in().status_code, 404)
+
+
+class AdminTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(username="admin@example.com", email="admin@example.com", password=PASSWORD)
+        self.client.force_login(self.admin)
+        category, _ = Category.objects.get_or_create(name="Food")
+        self.expense = Expense.objects.create(user=self.admin, title="Tea", category=category, amount=20)
+
+    def test_every_page_opens(self):
+        pages = ["/admin/", "/admin/?q=x"]
+        for model, pk in [("users/user", self.admin.pk), ("expenses/expense", self.expense.pk), ("expenses/category", self.expense.category_id)]:
+            pages += [f"/admin/{model}/", f"/admin/{model}/?q=a", f"/admin/{model}/add/", f"/admin/{model}/{pk}/change/"]
+        for page in pages:
+            with self.subTest(page=page):
+                self.assertEqual(self.client.get(page).status_code, 200)
+
+    def test_users_added_in_the_admin_can_log_in(self):
+        response = self.client.post("/admin/users/user/add/", {
+            "email": "new@example.com", "first_name": "New", "last_name": "User", "role": "normal",
+            "password1": PASSWORD, "password2": PASSWORD, "usable_password": "true",
+        })
+        self.assertEqual(response.status_code, 302)
+        response = self.client.post("/users/login/", {"username": "new@example.com", "password": PASSWORD})
+        self.assertEqual(response.status_code, 200)
+
+    def test_normal_users_cannot_open_the_admin(self):
+        self.client.force_login(User.objects.create_user(username="jo", email="jo@example.com"))
+        self.assertEqual(self.client.get("/admin/").status_code, 302)
+
+
+class SeedDemoTests(TestCase):
+    def seed(self, **options):
+        call_command("seed_demo", stdout=io.StringIO(), **options)
+
+    @override_settings(DEBUG=True)
+    def test_adds_several_months_and_never_overwrites_by_accident(self):
+        self.seed(months=6)
+        expenses = Expense.objects.filter(user__email="demo@example.com")
+        self.assertEqual(expenses.dates("date", "month").count(), 6)
+        self.assertFalse(expenses.filter(date__gt=timezone.localdate()).exists())
+        count = expenses.count()
+        with self.assertRaises(CommandError):
+            self.seed(months=6)
+        self.seed(months=6, replace=True)
+        self.assertEqual(expenses.count(), count)
+
+    def test_is_refused_outside_development(self):
+        with self.assertRaises(CommandError):
+            self.seed()
+        self.assertFalse(User.objects.exists())

@@ -1,6 +1,7 @@
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import User
 
 class UserSerializer(serializers.ModelSerializer):
@@ -47,8 +48,15 @@ class RegisterUserSerializer(serializers.ModelSerializer):
         return user
 
 
-class LoginUserSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = User
-        fields = ['id', 'first_name', 'last_name', 'email', 'username', 'role']
 
+class LoginSerializer(TokenObtainPairSerializer):
+    """Adds the user to the tokens. The email is sent as the username."""
+
+    def validate(self, attrs):
+        return {**super().validate(attrs), 'user': UserSerializer(self.user).data}
+
+
+class GoogleLoginSerializer(serializers.Serializer):
+    credential = serializers.CharField()
+    # Only needed to connect Google to an account that already has a password
+    password = serializers.CharField(required=False, trim_whitespace=False)

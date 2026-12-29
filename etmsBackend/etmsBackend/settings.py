@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 import environ
 from datetime import timedelta
+from django.urls import reverse_lazy
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -34,6 +35,8 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'unfold', # Admin theme. Must come before django.contrib.admin
+    'unfold.contrib.filters',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -66,7 +69,7 @@ ROOT_URLCONF = 'etmsBackend.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -188,5 +191,46 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+
+# Optional. "Continue with Google" is only offered when this is set.
+GOOGLE_CLIENT_ID = env('DJANGO_GOOGLE_CLIENT_ID', default='')
+
+UNFOLD = {
+    'SITE_TITLE': 'Expense Manager',
+    'SITE_HEADER': 'Expense Manager',
+    'SITE_SUBHEADER': 'Administration',
+    'SITE_SYMBOL': 'receipt_long',
+    'SITE_URL': env('DJANGO_FRONTEND_URL', default='http://localhost:5173'),
+    'DASHBOARD_CALLBACK': 'etmsBackend.admin_dashboard.add_statistics',
+    'COLORS': {
+        'primary': {
+            '50': 'oklch(0.985 0 0)',
+            '100': 'oklch(0.97 0 0)',
+            '200': 'oklch(0.922 0 0)',
+            '300': 'oklch(0.87 0 0)',
+            '400': 'oklch(0.708 0 0)',
+            '500': 'oklch(0.556 0 0)',
+            '600': 'oklch(0.269 0 0)',
+            '700': 'oklch(0.205 0 0)',
+            '800': 'oklch(0.18 0 0)',
+            '900': 'oklch(0.145 0 0)',
+            '950': 'oklch(0.1 0 0)',
+        },
+    },
+    'SIDEBAR': {
+        'show_search': True,
+        'navigation': [
+            {
+                'title': 'Manage',
+                'items': [
+                    {'title': 'Overview', 'icon': 'dashboard', 'link': reverse_lazy('admin:index')},
+                    {'title': 'Expenses', 'icon': 'receipt_long', 'link': reverse_lazy('admin:expenses_expense_changelist')},
+                    {'title': 'Categories', 'icon': 'sell', 'link': reverse_lazy('admin:expenses_category_changelist')},
+                    {'title': 'Users', 'icon': 'group', 'link': reverse_lazy('admin:users_user_changelist')},
+                ],
+            },
+        ],
+    },
+}
 
 CORS_ALLOWED_ORIGINS = env.list('DJANGO_CORS_ORIGINS', default=['http://localhost:5173'])
