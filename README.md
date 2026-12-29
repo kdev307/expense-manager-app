@@ -4,32 +4,28 @@ A full-stack app for tracking personal expenses, with a monthly spending summary
 
 ## Features
 
-- **Accounts** – sign up with name, email and password, then log in with email. The API is secured with JWT access and refresh tokens.
-- **Private data** – the dashboard is only available after logging in, and each user can only see and change their own expenses.
-- **Expense management** – add, edit and delete expenses with a title, category and amount. The date is recorded automatically.
-- **Monthly summary** – total spending for the current month, with a per-category breakdown sorted from highest to lowest.
-- **Expense cards** – each expense is shown with its category icon, date, title and amount (₹).
-- **Side menu** – profile details, a badge for admin and premium users, and logout.
+- **Accounts** – sign up and log in with email. Weak passwords and duplicate emails are explained next to the field. Sessions use JWT and refresh automatically.
+- **Private data** – each user can only see and change their own expenses.
+- **Expense management** – add, edit and delete expenses with a title, category and amount. Deleting asks for confirmation.
+- **Monthly overview** – total spent, number of expenses, top category and spending by category for the current month.
+- **Light and dark themes** – follows your system setting, or choose one.
+- **Works on phones** – the layout adapts to small screens.
 
-**In progress:** Manage Friends and Get Premium appear in the side menu but are placeholders for now. See [tasks.md](./tasks.md) for known bugs and planned work.
+**In progress:** Friends and Get Premium are placeholders for now. See [tasks.md](./tasks.md) for planned work.
 
 ## Screenshots
 
 ### Dashboard
 
-![Dashboard with monthly summary and expense cards](./docs/screenshots/dashboard.png)
+![Dashboard with monthly overview and expenses](./docs/screenshots/dashboard.png)
+
+### Dark theme
+
+![Dashboard in the dark theme](./docs/screenshots/dashboard-dark.png)
 
 ### Add an expense
 
 ![Add expense form](./docs/screenshots/add-expense.png)
-
-### Edit an expense
-
-![Edit expense form](./docs/screenshots/edit-expense.png)
-
-### Side menu
-
-![Side menu with profile and logout](./docs/screenshots/side-menu.png)
 
 ### Log in
 
@@ -43,7 +39,7 @@ A full-stack app for tracking personal expenses, with a monthly spending summary
 
 | Layer | Technologies |
 | --- | --- |
-| Frontend | React 19, TypeScript 6, Vite 8, Redux Toolkit, React Router 8, Tailwind CSS 4 |
+| Frontend | React 19, TypeScript 6, Vite 8, Redux Toolkit with RTK Query, React Router 8, Tailwind CSS 4, shadcn/ui, React Hook Form, Zod |
 | Backend | Python 3.13, Django 5.2 LTS, Django REST Framework, Simple JWT, django-cors-headers, django-environ |
 | Database | PostgreSQL 17, in Docker |
 
@@ -106,6 +102,11 @@ All endpoints except register, login and token refresh need an `Authorization: B
 
 ```text
 etms-frontend/     React app
+├── e2e/           Browser tests
+└── src/
+    ├── app/       Store and API setup
+    ├── features/  Auth, expenses, categories and friends
+    └── components/ Shared components, with shadcn/ui in ui/
 etmsBackend/       Django project
 ├── expenses/      Expense and category API
 └── users/         User model and authentication

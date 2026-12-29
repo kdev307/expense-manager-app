@@ -1,44 +1,40 @@
-import type { ReactNode } from "react";
-import "./App.css";
-import LoginForm from "./features/auth/LoginPage";
-import SignUpForm from "./features/auth/SignUpPage";
-import Home from "./features/expenses/HomePage";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router";
 import { useAppSelector } from "./app/hooks";
+import AppLayout from "./components/AppLayout";
 import { selectUser } from "./features/auth/authSlice";
-import ManageFriends from "./features/friends/ManageFriendsPage";
+import LoginPage from "./features/auth/LoginPage";
+import SignUpPage from "./features/auth/SignUpPage";
+import DashboardPage from "./features/expenses/DashboardPage";
+import ManageFriendsPage from "./features/friends/ManageFriendsPage";
 
-const PrivateRoute = ({ children }: { children: ReactNode }) => {
+function RequireUser() {
     const user = useAppSelector(selectUser);
-    return user ? children : <Navigate to="/login" />;
-};
+    return user ? <AppLayout user={user} /> : <Navigate to="/login" replace />;
+}
+
+function GuestsOnly() {
+    const user = useAppSelector(selectUser);
+    return user ? <Navigate to="/" replace /> : <Outlet />;
+}
 
 function App() {
     return (
-        <>
-            <BrowserRouter>
-                <Routes>
+        <BrowserRouter>
+            <Routes>
+                <Route element={<RequireUser />}>
+                    <Route index element={<DashboardPage />} />
                     <Route
-                        path="/"
-                        element={
-                            <PrivateRoute>
-                                <Home />
-                            </PrivateRoute>
-                        }
+                        path="manage-friends"
+                        element={<ManageFriendsPage />}
                     />
-                    <Route
-                        path="/manage-friends"
-                        element={
-                            <PrivateRoute>
-                                <ManageFriends />
-                            </PrivateRoute>
-                        }
-                    />
-                    <Route path="/login" element={<LoginForm />} />
-                    <Route path="/signup" element={<SignUpForm />} />
-                </Routes>
-            </BrowserRouter>
-        </>
+                </Route>
+                <Route element={<GuestsOnly />}>
+                    <Route path="login" element={<LoginPage />} />
+                    <Route path="signup" element={<SignUpPage />} />
+                </Route>
+                <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+        </BrowserRouter>
     );
 }
 

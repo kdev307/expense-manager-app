@@ -1,52 +1,32 @@
 import type { Expense } from "./expensesApi";
 
-export function formatDate(dateString: string): string {
-    const options: Intl.DateTimeFormatOptions = {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-    };
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", options);
+export interface CategoryTotal {
+    category: string;
+    amount: number;
 }
 
-export function getCurrentMonth(): string {
-    const currMonth = new Date().toLocaleDateString("default", {
-        month: "long",
-    });
-    return currMonth;
-}
-
-export function getMonthlySpending(expenses: Expense[]): {
+export interface MonthSummary {
     total: number;
-    categoryList: { category: string; amount: number }[];
-} {
-    const currMonth = getCurrentMonth();
-    const currYear = new Date().getFullYear();
-    let total = 0;
-    const categoryTotal: { [key: string]: number } = {};
+    count: number;
+    categories: CategoryTotal[]; // Highest first
+}
 
-    expenses.forEach((expense) => {
-        const expenseDate = new Date(expense.date);
-        const expenseMonth = expenseDate.toLocaleDateString("default", {
-            month: "long",
-        });
-        const expenseYear = expenseDate.getFullYear();
-        const category = expense.category_name ?? "Other Category";
+export const UNCATEGORISED = "Other";
 
-        if (expenseMonth === currMonth && expenseYear === currYear) {
-            total += Number(expense.amount);
+export function summariseMonth(expenses: Expense[], today: Date): MonthSummary {
+    const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+    const current = expenses.filter(({ date }) => date.startsWith(month));
 
-            if (!categoryTotal[category]) {
-                categoryTotal[category] = Number(0);
-            }
-            categoryTotal[category] += Number(expense.amount);
-        }
-    });
-
-    const categoryList = Object.entries(categoryTotal)
-        .map(([category, amount]) => ({ category, amount }))
-        .sort((a, b) => b.amount - a.amount);
-
-    return { total, categoryList };
+    const totals = new Map<string, number>();
+    for (const { category_name, amount } of current) {
+        const name = category_name ?? UNCATEGORISED;
+        totals.set(name, (totals.get(name) ?? 0) + Number(amount));
+    }
+    return {
+        total: current.reduce((sum, { amount }) => sum + Number(amount), 0),
+        count: current.length,
+        categories: [...totals]
+            .map(([category, amount]) => ({ category, amount }))
+            .sort((a, b) => b.amount - a.amount),
+    };
 }

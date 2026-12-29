@@ -9,7 +9,7 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 - [x] Add, edit and delete expenses
 - [x] Expense categories with icons
 - [x] Monthly total and per-category summary
-- [x] Side menu with profile details and logout
+- [x] Account menu with profile details and logout
 - [x] Manage Friends route (placeholder page only)
 - [x] README with features, screenshots, setup and API
 - [x] Setup script, and a script that starts both servers
@@ -18,6 +18,9 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 - [x] PostgreSQL 17 in Docker
 - [x] Frontend on React 19, Vite 8, TypeScript 6 and React Router 8, with no known vulnerabilities
 - [x] Redux Toolkit and RTK Query, organised by feature
+- [x] Redesigned UI with shadcn/ui, light and dark themes, and a phone layout
+- [x] Validated forms with React Hook Form and Zod
+- [x] Loading, empty and error states, toasts and a delete confirmation
 - [x] API tests, and browser tests for the main flows
 - [x] Default categories are created by a migration
 
@@ -40,7 +43,7 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 
 ## Bugs
 
-No known bugs.
+- [ ] **Expense dates use UTC.** In India, an expense added before 5:30 am is saved with the previous day's date.
 
 ## To do
 
@@ -50,31 +53,16 @@ No known bugs.
 - [ ] Build the Get Premium flow and decide what premium includes
 - [ ] Let users choose the expense date (it is always set to today)
 - [ ] Search, filter and sort expenses, with pagination
-- [ ] Charts and month-by-month history
+- [ ] Charts and month-by-month history, using Recharts
 - [ ] Register the models in Django admin
 
 ### Professional revamp
 
-Proposed direction. Confirm the choices before starting.
-
-**Frontend UI**
-
-- [ ] Define a design system: colours, type, spacing and dark mode
-- [ ] Redesign login, signup, dashboard and side menu
-- [ ] Make the layout responsive (the expense grid is fixed at four columns)
-- [ ] Improve accessibility: linked labels, real buttons for icons and keyboard support
-- [ ] Add proper loading, empty and error states, toasts and a delete confirmation
-
-**Frontend stack**
-
-- [ ] Use shadcn/ui with Tailwind CSS for components
-- [ ] Use React Hook Form with Zod for forms (React Hook Form and Yup are installed but unused)
-- [ ] Use Recharts for charts
-
 **Backend and tooling**
 
 - [ ] Generate API docs with drf-spectacular
-- [ ] Add tests: pytest for the API, Vitest for components and Playwright for main flows (only registration and login have API tests today)
+- [ ] Add frontend unit tests with Vitest (API and browser tests already exist)
+- [ ] Load pages on demand to make the first download smaller
 - [ ] Run the app itself in Docker (PostgreSQL already does)
 - [ ] Add GitHub Actions for lint, type check, tests and build
 - [ ] Store tokens in httpOnly cookies instead of `localStorage`
@@ -82,7 +70,7 @@ Proposed direction. Confirm the choices before starting.
 
 ### Suggested order
 
-1. Fix the remaining bugs.
-2. Add tests and CI, so the revamp is safe to make.
-3. Move to the new frontend stack, one page at a time, with the new design.
-4. Build the new features.
+1. Add GitHub Actions, so every push is checked.
+2. Let users choose the expense date, which also fixes the date bug.
+3. Add search, charts and history.
+4. Decide how Friends and Premium should work, then build them.

@@ -1,218 +1,147 @@
+import { CircleAlert, Plus, ReceiptText } from "lucide-react";
 import { useState } from "react";
-import ExpenseForm from "./ExpenseForm";
-import { Bus, CalendarDays, CircleQuestionMark, Clapperboard, Frown, HeartPulse, Meh, Pencil, ReceiptText, ShoppingBag, Trash2, Utensils } from "lucide-react";
+import { useAppSelector } from "@/app/hooks";
+import EmptyState from "@/components/EmptyState";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-    formatDate,
-    getCurrentMonth,
-    getMonthlySpending,
-} from "./summary";
-import { useAppSelector } from "../../app/hooks";
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
 import { selectUser } from "../auth/authSlice";
-import {
-    useAddExpenseMutation,
-    useDeleteExpenseMutation,
-    useGetExpensesQuery,
-    useUpdateExpenseMutation,
-    type Expense,
-    type ExpenseInput,
-} from "./expensesApi";
-import Loader from "../../components/atoms/Loader";
-import Subheadings from "../../components/atoms/Subheadings";
-import Errors from "../../components/atoms/Errors";
-
-
-const categoryIcons: { [key: string]: React.ReactNode } = {
-    Food: <Utensils size={36} />,
-    Entertainment: <Clapperboard size={36} />,
-    Transport: <Bus size={36} />,
-    Shopping: <ShoppingBag size={36} />,
-    Bills: <ReceiptText size={36} />,
-    Health: <HeartPulse size={36} />,
-    Event: <CalendarDays size={36} />,
-};
+import { useGetCategoriesQuery } from "../categories/categoriesApi";
+import DeleteExpenseDialog from "./DeleteExpenseDialog";
+import ExpenseForm from "./ExpenseForm";
+import ExpenseList from "./ExpenseList";
+import { useGetExpensesQuery, type Expense } from "./expensesApi";
+import MonthOverview from "./MonthOverview";
+import { summariseMonth } from "./summary";
 
 function DashboardPage() {
     const user = useAppSelector(selectUser);
-    const { data: expenses = [], isLoading, error } = useGetExpensesQuery();
-    const [addExpense, addResult] = useAddExpenseMutation();
-    const [updateExpense, updateResult] = useUpdateExpenseMutation();
-    const [deleteExpense, deleteResult] = useDeleteExpenseMutation();
-    const errorMessage =
-        (error && "Failed to fetch expenses") ||
-        (addResult.error && "Failed to create expense") ||
-        (updateResult.error && "Failed to update expense") ||
-        (deleteResult.error && "Failed to delete expense");
+    const expenses = useGetExpensesQuery();
+    const categories = useGetCategoriesQuery();
+    const [isFormOpen, setIsFormOpen] = useState(false);
+    const [editing, setEditing] = useState<Expense | null>(null);
+    const [deleting, setDeleting] = useState<Expense | null>(null);
 
-    const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-    const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
-    const { total, categoryList } = getMonthlySpending(expenses);
-
-    const toggleExpenseForm = (): void => {
-        setIsModalOpen((prev) => !prev);
-        if (isModalOpen) setEditingExpense(null);
+    const openForm = (expense: Expense | null) => {
+        setEditing(expense);
+        setIsFormOpen(true);
     };
-
-    const handleAddOrUpdateExpense = (expense: ExpenseInput) => {
-        if (editingExpense) {
-            updateExpense({ id: editingExpense.id, ...expense });
-        } else {
-            addExpense(expense);
-        }
-        toggleExpenseForm();
-    };
-
-    const handleDeleteExpense = (id: number) => {
-        deleteExpense(id);
-    };
-
-    const handleEditExpense = (expense: Expense) => {
-        setEditingExpense(expense);
-        toggleExpenseForm();
-    };
-
-    return (
-        <>
-            <div className="p-6 flex flex-col items-center justify-evenly gap-8 w-full mt-40">
-                <h1 className="text-6xl font-bold text-[#014210]">
-                    Expense Dashboard
-                </h1>
-                <div className="p-6 w-full flex items-center justify-evenly gap-8 shadow-md rounded-md border-r-4 border-[#014210]">
-                    <h2 className="font-semibold text-6xl w-full">
-                        {getCurrentMonth() + "'s Expenses"}
-                    </h2>
-                    <div className="flex flex-col items-center justify-center gap-8 w-full">
-                        {Number(total) === 0 && (
-                            <h3 className="text-2xl font-normal flex flex-col items-center justify-center gap-4">
-                                <>
-                                    Looks like either you are broke{" "}
-                                    <Meh
-                                        size={36}
-                                    />
-                                </>
-                                <br />
-                                <>
-                                    or you don't need us{" "}
-                                    <Frown
-                                        size={36}
-                                    />
-                                </>
-                            </h3>
-                        )}
-                        <h3 className="text-3xl font-medium">
-                            Total Expense: ₹ {total}
-                        </h3>
-                        <ul className="text-3xl font-medium flex flex-col items-start justify-center gap-4">
-                            Monthly Spending:
-                            {categoryList.length === 0
-                                ? "N/A"
-                                : categoryList.map((category, index) => {
-                                      return (
-                                          <li
-                                              key={index}
-                                              className="text-2xl font-normal text-capitalize"
-                                          >
-                                              {category.category}:{" ₹"}
-                                              {category.amount}
-                                          </li>
-                                      );
-                                  })}
-                        </ul>
-                    </div>
-                </div>
-                <button
-                    onClick={toggleExpenseForm}
-                    className="p-3 bg-[#014210] text-white font-semibold rounded-lg"
-                >
-                    Add Expense
-                </button>
-
-                {isModalOpen && (
-                    <ExpenseForm
-                        toggleExpenseForm={toggleExpenseForm}
-                        onSubmit={handleAddOrUpdateExpense}
-                        editingExpense={editingExpense}
-                    />
-                )}
-
-                <Subheadings
-                    subHeading={`${
-                        user?.name.split(" ")[0]
-                    }'s Expenses`}
-                />
-                {isLoading && <Loader />}
-                {errorMessage && <Errors error={errorMessage} />}
-
-                <ul
-                    className={`mt-4 p-12 ${
-                        expenses.length !== 0
-                            ? "grid grid-cols-4 gap-20 items-center justify-center max-h-[60rem] overflow-y-auto"
-                            : ""
-                    }`}
-                >
-                    {expenses.length === 0 ? (
-                        <p className="text-3xl text-gray-500 text-center">
-                            No expenses added yet.
-                        </p>
-                    ) : (
-                        expenses.map((expense) => (
-                            <li
-                                key={expense.id}
-                                className="flex justify-between items-center bg-white p-8 shadow-md rounded-md border-l-4 border-[#014210]"
-                            >
-                                <ExpenseCard
-                                    expenseData={expense}
-                                    onEdit={() => handleEditExpense(expense)}
-                                    onDelete={() =>
-                                        handleDeleteExpense(expense.id)
-                                    }
-                                />
-                            </li>
-                        ))
-                    )}
-                </ul>
-            </div>
-        </>
+    const newestFirst = [...(expenses.data ?? [])].sort(
+        (a, b) => b.date.localeCompare(a.date) || b.id - a.id
     );
-}
 
-interface ExpenseCardProps {
-    expenseData: Expense;
-    onEdit: () => void;
-    onDelete: () => void;
-}
-
-function ExpenseCard({ expenseData, onEdit, onDelete }: ExpenseCardProps) {
     return (
-        <div className="p-4 flex flex-col items-start justify-evenly gap-4 w-screen">
-            {categoryIcons[expenseData.category_name ?? ""] || (
-                <CircleQuestionMark size={36} />
-            )}
-            <p className="p-4 text-2xl font-medium self-end">
-                {formatDate(expenseData.date)}
-            </p>
-            <h3 className="text-3xl font-semibold p-4">
-                {expenseData.category_name || "Other Category"}
-            </h3>
-            <h4 className="text-2xl font-medium">{expenseData.title}</h4>
-            <h4 className="font-extrabold text-3xl">₹{expenseData.amount}</h4>
-            <div className="flex gap-8 items-center justify-center p-4 self-end">
-                <button
-                    type="button"
-                    onClick={onEdit}
-                    className="icon-button"
-                    aria-label={`Edit ${expenseData.title}`}
-                >
-                    <Pencil size={32} />
-                </button>
-                <button
-                    type="button"
-                    onClick={onDelete}
-                    className="icon-button"
-                    aria-label={`Delete ${expenseData.title}`}
-                >
-                    <Trash2 size={32} />
-                </button>
+        <div className="grid gap-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 className="text-2xl font-semibold tracking-tight">
+                        Dashboard
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        Hello {user?.name.split(" ")[0]}, here is your spending
+                        for{" "}
+                        {new Date().toLocaleDateString("en-IN", {
+                            month: "long",
+                            year: "numeric",
+                        })}
+                        .
+                    </p>
+                </div>
+                <Button onClick={() => openForm(null)}>
+                    <Plus />
+                    Add expense
+                </Button>
             </div>
+
+            {expenses.data ? (
+                <>
+                    <MonthOverview
+                        summary={summariseMonth(expenses.data, new Date())}
+                    />
+                    <Card className="gap-0 pb-0">
+                        <CardHeader className="border-b">
+                            <CardTitle>All expenses</CardTitle>
+                        </CardHeader>
+                        {newestFirst.length > 0 ? (
+                            <ExpenseList
+                                expenses={newestFirst}
+                                onEdit={openForm}
+                                onDelete={setDeleting}
+                            />
+                        ) : (
+                            <EmptyState
+                                Icon={ReceiptText}
+                                title="No expenses yet"
+                                description="Add your first expense to see where your money goes."
+                            />
+                        )}
+                    </Card>
+                </>
+            ) : expenses.isError ? (
+                <Card>
+                    <EmptyState
+                        Icon={CircleAlert}
+                        title="Could not load your expenses"
+                        description="Check your connection and try again."
+                    >
+                        <Button
+                            variant="outline"
+                            disabled={expenses.isFetching}
+                            onClick={() => expenses.refetch()}
+                        >
+                            Try again
+                        </Button>
+                    </EmptyState>
+                </Card>
+            ) : (
+                <div className="grid gap-4" role="status" aria-label="Loading">
+                    <Skeleton className="h-24" />
+                    <Skeleton className="h-64" />
+                </div>
+            )}
+
+            <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>
+                            {editing ? "Edit expense" : "Add expense"}
+                        </DialogTitle>
+                    </DialogHeader>
+                    {categories.data ? (
+                        <ExpenseForm
+                            expense={editing}
+                            categories={categories.data}
+                            onSaved={() => setIsFormOpen(false)}
+                        />
+                    ) : categories.isError ? (
+                        <div className="grid gap-3">
+                            <p>Could not load the categories.</p>
+                            <Button
+                                variant="outline"
+                                disabled={categories.isFetching}
+                                onClick={() => categories.refetch()}
+                            >
+                                Try again
+                            </Button>
+                        </div>
+                    ) : (
+                        <Spinner className="mx-auto my-8" />
+                    )}
+                </DialogContent>
+            </Dialog>
+            {deleting && (
+                <DeleteExpenseDialog
+                    expense={deleting}
+                    onClose={() => setDeleting(null)}
+                />
+            )}
         </div>
     );
 }

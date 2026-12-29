@@ -1,105 +1,132 @@
-import { Pencil, Plus, X } from "lucide-react";
-import { useState } from "react";
-import Labels from "../../components/atoms/Labels";
-import Inputs from "../../components/atoms/Inputs";
-import Buttons from "../../components/atoms/Buttons";
-import { useGetCategoriesQuery } from "../categories/categoriesApi";
-import Dropdown from "../../components/atoms/Dropdown";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
+import SubmitButton from "@/components/SubmitButton";
+import TextField from "@/components/TextField";
+import {
+    Field,
+    FieldError,
+    FieldGroup,
+    FieldLabel,
+} from "@/components/ui/field";
+import {
+    NativeSelect,
+    NativeSelectOption,
+} from "@/components/ui/native-select";
+import { showServerErrors } from "@/lib/errors";
+import type { Category } from "../categories/categoriesApi";
+import {
+    useAddExpenseMutation,
+    useUpdateExpenseMutation,
+    type Expense,
+} from "./expensesApi";
 
-import type { Expense, ExpenseInput } from "./expensesApi";
+const schema = z.object({
+    title: z.string().trim().min(1, "Enter a title."),
+    category: z.string().min(1, "Choose a category."),
+    amount: z
+        .string()
+        .trim()
+        .regex(
+            /^\d{1,8}(\.\d{1,2})?$/,
+            "Enter an amount such as 250 or 99.50."
+        )
+        .refine((amount) => Number(amount) > 0, {
+            message: "The amount must be more than zero.",
+        }),
+});
 
 interface ExpenseFormProps {
-    toggleExpenseForm: () => void;
-    onSubmit: (expense: ExpenseInput) => void;
-    editingExpense?: Expense | null;
+    expense: Expense | null; // null adds a new expense
+    categories: Category[];
+    onSaved: () => void;
 }
 
-function ExpenseForm({
-    toggleExpenseForm,
-    onSubmit,
-    editingExpense,
-}: ExpenseFormProps) {
-    const { data: categories = [] } = useGetCategoriesQuery();
+function ExpenseForm({ expense, categories, onSaved }: ExpenseFormProps) {
+    const [addExpense] = useAddExpenseMutation();
+    const [updateExpense] = useUpdateExpenseMutation();
+    const { register, handleSubmit, setError, formState } = useForm({
+        resolver: zodResolver(schema),
+        defaultValues: {
+            title: expense?.title ?? "",
+            category: expense?.category ? String(expense.category) : "",
+            amount: expense ? String(Number(expense.amount)) : "",
+        },
+    });
+    const { errors, isSubmitting } = formState;
 
-    const [title, setTitle] = useState(editingExpense?.title ?? "");
-    const [category, setCategory] = useState(editingExpense?.category ?? 1);
-    const [amount, setAmount] = useState(Number(editingExpense?.amount ?? 0));
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        onSubmit({
+    const onSubmit = handleSubmit(async ({ title, category, amount }) => {
+        const values = {
             title,
-            category,
-            amount,
-        });
-
-        setTitle("");
-        setCategory(1);
-        setAmount(0);
-    };
+            category: Number(category),
+            amount: Number(amount),
+        };
+        const { error } = expense
+            ? await updateExpense({ id: expense.id, ...values })
+            : await addExpense(values);
+        if (error) {
+            showServerErrors(
+                error,
+                ["title", "category", "amount"],
+                setError,
+                "Could not save the expense. Please try again."
+            );
+            return;
+        }
+        toast.success(expense ? "Expense updated" : "Expense added");
+        onSaved();
+    });
 
     return (
-        <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-opacity-50 backdrop-blur-sm "
-            onClick={toggleExpenseForm}
-        >
-            <div
-                className="relative w-11/12 max-w-2xl bg-white rounded-lg p-12 border-2 border-[#333]"
-                onClick={(e) => e.stopPropagation()}
-            >
-                <div
-                    className="absolute top-4 right-8 text-4xl text-[#222]"
-                    onClick={toggleExpenseForm}
-                >
-                    <X size={32} />
-                </div>
-
-                <h1 className="text-5xl text-[#222] font-bold text-center flex items-center gap-4 justify-center">
-                    {editingExpense ? "Edit Expense" : "Add Expense"}
-                </h1>
-
-                <form
-                    onSubmit={handleSubmit}
-                    className="flex flex-col items-center justify-center gap-6 mt-6"
-                >
-                    <div>
-                        <Labels text="Title" htmlFor="title" />
-                        <Inputs
-                            id="title"
-                            type="text"
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
-                        />
-                    </div>
-
-                    <div>
-                        <Labels text="Category" htmlFor="category" />
-                        <Dropdown
-                            id="category"
-                            options={categories}
-                            value={category}
-                            onChange={setCategory}
-                        />
-                    </div>
-
-                    <div>
-                        <Labels text="Amount" htmlFor="amount" />
-                        <Inputs
-                            id="amount"
-                            type="number"
-                            value={amount}
-                            onChange={(e) => setAmount(Number(e.target.value))}
-                        />
-                    </div>
-
-                    <Buttons
-                        text={editingExpense ? "Update Expense" : "Add Expense"}
-                        Icon={editingExpense ? Pencil : Plus}
-                        type="submit"
-                    />
-                </form>
-            </div>
-        </div>
+        <form onSubmit={onSubmit} noValidate>
+            <FieldGroup>
+                <TextField
+                    id="title"
+                    label="Title"
+                    placeholder="Team lunch"
+                    autoComplete="off"
+                    error={errors.title}
+                    {...register("title")}
+                />
+                <Field data-invalid={!!errors.category}>
+                    <FieldLabel htmlFor="category">Category</FieldLabel>
+                    <NativeSelect
+                        id="category"
+                        aria-invalid={!!errors.category}
+                        aria-describedby={
+                            errors.category ? "category-error" : undefined
+                        }
+                        {...register("category")}
+                    >
+                        <NativeSelectOption value="" disabled>
+                            Choose a category
+                        </NativeSelectOption>
+                        {categories.map(({ id, name }) => (
+                            <NativeSelectOption key={id} value={String(id)}>
+                                {name}
+                            </NativeSelectOption>
+                        ))}
+                    </NativeSelect>
+                    <FieldError id="category-error">
+                        {errors.category?.message}
+                    </FieldError>
+                </Field>
+                <TextField
+                    id="amount"
+                    label="Amount (₹)"
+                    inputMode="decimal"
+                    placeholder="0.00"
+                    autoComplete="off"
+                    error={errors.amount}
+                    {...register("amount")}
+                />
+                <FieldError>{errors.root?.message}</FieldError>
+                <SubmitButton pending={isSubmitting}>
+                    {expense ? "Save changes" : "Add expense"}
+                </SubmitButton>
+            </FieldGroup>
+        </form>
     );
 }
 

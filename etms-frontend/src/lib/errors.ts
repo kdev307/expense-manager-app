@@ -1,18 +1,27 @@
-// Returns the API's field errors, such as
-// { password: ["This password is too short."] }, as one message, or the
-// fallback when the error has none.
-export function getErrorMessage(error: unknown, fallback: string): string {
-    const data =
-        error && typeof error === "object" && "data" in error
-            ? error.data
-            : null;
-    if (!data || typeof data !== "object") return fallback;
+import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 
-    const values = Object.values(data);
-    const messages = values
-        .flat()
-        .filter((value) => typeof value === "string");
-    return values.every(Array.isArray) && messages.length > 0
-        ? messages.join(" ")
-        : fallback;
+const getProperty = (value: unknown, name: string): unknown =>
+    value && typeof value === "object"
+        ? (value as Record<string, unknown>)[name]
+        : undefined;
+
+export const getStatus = (error: unknown) => getProperty(error, "status");
+
+// Shows the API's field errors, such as { email: ["Already in use."] }, next
+// to the fields with the same names. Anything else is shown for the whole form.
+export function showServerErrors<T extends FieldValues>(
+    error: unknown,
+    fields: Path<T>[],
+    setError: UseFormSetError<T>,
+    fallback: string
+) {
+    let shown = false;
+    for (const field of fields) {
+        const messages = getProperty(getProperty(error, "data"), field);
+        if (Array.isArray(messages) && messages.length > 0) {
+            setError(field, { message: messages.join(" ") });
+            shown = true;
+        }
+    }
+    if (!shown) setError("root", { message: fallback });
 }

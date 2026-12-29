@@ -34,7 +34,9 @@ export default defineConfig({
             },
         },
         {
-            command: "npx vite --port 5174 --strictPort",
+            // A separate production build, so a running dev server is unaffected
+            command:
+                "npx vite build --outDir node_modules/.e2e --emptyOutDir && npx vite preview --outDir node_modules/.e2e --port 5174 --strictPort",
             url: "http://localhost:5174",
             env: { VITE_API_BASE_URL: "http://localhost:8001" },
         },

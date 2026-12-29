@@ -1,74 +1,72 @@
-import { useState, useEffect } from "react";
-import { useAppSelector } from "../../app/hooks";
-import { Link, useNavigate } from "react-router";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import SubmitButton from "@/components/SubmitButton";
+import TextField from "@/components/TextField";
+import { FieldError, FieldGroup } from "@/components/ui/field";
+import { getStatus } from "@/lib/errors";
+import AuthCard from "./AuthCard";
 import { useLogInMutation } from "./authApi";
-import { selectUser } from "./authSlice";
-import Buttons from "../../components/atoms/Buttons";
-import Inputs from "../../components/atoms/Inputs";
-import Labels from "../../components/atoms/Labels";
-import { LogIn } from "lucide-react";
-import Loader from "../../components/atoms/Loader";
-import Subheadings from "../../components/atoms/Subheadings";
-import Errors from "../../components/atoms/Errors";
 
-function LoginForm() {
-    const navigate = useNavigate();
-    const user = useAppSelector(selectUser);
-    const [logIn, { isLoading, error }] = useLogInMutation();
+const schema = z.object({
+    email: z.email("Enter a valid email address."),
+    password: z.string().min(1, "Enter your password."),
+});
 
-    const [email, setEmail] = useState<string>("");
-    const [password, setPassword] = useState<string>("");
+function LoginPage() {
+    const [logIn] = useLogInMutation();
+    const { register, handleSubmit, setError, formState } = useForm({
+        resolver: zodResolver(schema),
+        defaultValues: { email: "", password: "" },
+    });
+    const { errors, isSubmitting } = formState;
 
-    useEffect(() => {
-        if (user) {
-            navigate("/");
-        }
-    }, [user, navigate]);
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        logIn({ email, password });
-    };
+    // Once logged in, the router moves on to the dashboard
+    const onSubmit = handleSubmit(async (values) => {
+        const { error } = await logIn(values);
+        if (!error) return;
+        setError("root", {
+            message:
+                getStatus(error) === 401
+                    ? "Wrong email or password."
+                    : "Could not log in. Please try again.",
+        });
+    });
 
     return (
-        <div className="w-xl mx-auto p-6 my-80 bg-white shadow-lg rounded-lg">
-            {/* <h2 className="text-center text-2xl font-semibold mb-4">Log In</h2> */}
-            <Subheadings subHeading="Log In" />
-            {error && <Errors error="Login failed" />}
-
-            <form
-                onSubmit={handleSubmit}
-                className="w-full flex flex-col items-center justify-center gap-4 py-6 px-12"
-            >
-                <Labels text="Email" htmlFor="email" />
-                <Inputs
-                    id="email"
-                    type="email"
-                    placeholder="john.doe@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                />
-
-                <Labels text="Password" htmlFor="password" />
-                <Inputs
-                    id="password"
-                    type="password"
-                    placeholder="Enter your registered password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                />
-
-                {isLoading && <Loader />}
-                <Buttons text="Login" Icon={LogIn} type="submit" />
+        <AuthCard
+            title="Welcome back"
+            description="Log in to see your expenses."
+            footer={{
+                text: "Don't have an account?",
+                link: "Sign up",
+                to: "/signup",
+            }}
+        >
+            <form onSubmit={onSubmit} noValidate>
+                <FieldGroup>
+                    <TextField
+                        id="email"
+                        label="Email"
+                        type="email"
+                        autoComplete="email"
+                        error={errors.email}
+                        {...register("email")}
+                    />
+                    <TextField
+                        id="password"
+                        label="Password"
+                        type="password"
+                        autoComplete="current-password"
+                        error={errors.password}
+                        {...register("password")}
+                    />
+                    <FieldError>{errors.root?.message}</FieldError>
+                    <SubmitButton pending={isSubmitting}>Log in</SubmitButton>
+                </FieldGroup>
             </form>
-            <p className="text-2xl">
-                Don't have an account?{" "}
-                <Link to="/signup" className=" font-semibold">
-                    Sign Up
-                </Link>
-            </p>
-        </div>
+        </AuthCard>
     );
 }
 
-export default LoginForm;
+export default LoginPage;
