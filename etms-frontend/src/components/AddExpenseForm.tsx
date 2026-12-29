@@ -1,4 +1,4 @@
-import { Add, Close, Edit } from "@mui/icons-material";
+import { Pencil, Plus, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import Labels from "./atoms/Labels";
 import Inputs from "./atoms/Inputs";
@@ -23,18 +23,13 @@ function AddExpenseForm({
     const dispatch = useAppDispatch();
     const { categories } = useAppSelector((state) => state.categories);
 
-    const [title, setTitle] = useState<string>("");
-    const [category, setCategory] = useState<number>(1);
-    const [amount, setAmount] = useState<number>(0);
+    const [title, setTitle] = useState(editingExpense?.title ?? "");
+    const [category, setCategory] = useState(editingExpense?.category ?? 1);
+    const [amount, setAmount] = useState(Number(editingExpense?.amount ?? 0));
 
     useEffect(() => {
         dispatch(listCategories());
-        if (editingExpense) {
-            setTitle(editingExpense.title ?? "");
-            setCategory(editingExpense.category ?? 1);
-            setAmount(Number(editingExpense.amount));
-        }
-    }, [dispatch, editingExpense]);
+    }, [dispatch]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -62,7 +57,7 @@ function AddExpenseForm({
                     className="absolute top-4 right-8 text-4xl text-[#222]"
                     onClick={toggleExpenseForm}
                 >
-                    <Close style={{ fontSize: "3.2rem" }} />
+                    <X size={32} />
                 </div>
 
                 <h1 className="text-5xl text-[#222] font-bold text-center flex items-center gap-4 justify-center">
@@ -105,7 +100,7 @@ function AddExpenseForm({
 
                     <Buttons
                         text={editingExpense ? "Update Expense" : "Add Expense"}
-                        Icon={editingExpense ? Edit : Add}
+                        Icon={editingExpense ? Pencil : Plus}
                         type="submit"
                     />
                 </form>

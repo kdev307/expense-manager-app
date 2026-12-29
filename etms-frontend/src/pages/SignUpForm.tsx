@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "../hooks";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { signupUser } from "../actions/authActions";
 import Buttons from "../components/atoms/Buttons";
 import Inputs from "../components/atoms/Inputs";
 import Labels from "../components/atoms/Labels";
-import { AppRegistration } from "@mui/icons-material";
+import { UserPlus } from "lucide-react";
 import Loader from "../components/atoms/Loader";
 import Errors from "../components/atoms/Errors";
 import Subheadings from "../components/atoms/Subheadings";
@@ -96,7 +96,7 @@ const SignupForm = () => {
                 {loading && <Loader />}
                 <Buttons
                     text="Register"
-                    Icon={AppRegistration}
+                    Icon={UserPlus}
                     type="submit"
                     className="flex items-center justify-center gap-4"
                 />

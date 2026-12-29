@@ -43,7 +43,7 @@ A full-stack app for tracking personal expenses, with a monthly spending summary
 
 | Layer | Technologies |
 | --- | --- |
-| Frontend | React 18, TypeScript, Vite, Redux + Redux Thunk, React Router, Tailwind CSS, MUI Icons, Axios |
+| Frontend | React 19, TypeScript 6, Vite 8, Redux Toolkit, React Router 8, Tailwind CSS 4 |
 | Backend | Python 3.13, Django 5.2 LTS, Django REST Framework, Simple JWT, django-cors-headers, django-environ |
 | Database | PostgreSQL 17, in Docker |
 

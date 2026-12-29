@@ -1,6 +1,6 @@
 import { useAppSelector } from "../hooks";
 import { useState } from "react";
-import { Close, Menu } from "@mui/icons-material";
+import { Menu, X } from "lucide-react";
 import Subheadings from "./atoms/Subheadings";
 import SideNav from "./SideNav";
 
@@ -32,13 +32,13 @@ function Navbar() {
                     className="icon-button p-4"
                 >
                     {menuOpen ? (
-                        <Close
-                            style={{ fontSize: "3.6rem" }}
+                        <X
+                            size={36}
                             className="text-gray-700 bg-none"
                         />
                     ) : (
                         <Menu
-                            style={{ fontSize: "3.6rem" }}
+                            size={36}
                             className="text-gray-700"
                         />
                     )}

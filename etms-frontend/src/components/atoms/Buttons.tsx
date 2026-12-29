@@ -21,7 +21,7 @@ function Buttons({
             type={type}
         >
             {text}
-            {Icon && <Icon style={{ fontSize: "2.4rem" }} />}
+            {Icon && <Icon size={24} />}
         </button>
     );
 }

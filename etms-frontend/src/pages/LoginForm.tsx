@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "../hooks";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { loginUser } from "../actions/authActions";
 import Buttons from "../components/atoms/Buttons";
 import Inputs from "../components/atoms/Inputs";
 import Labels from "../components/atoms/Labels";
-import { Login } from "@mui/icons-material";
+import { LogIn } from "lucide-react";
 import Loader from "../components/atoms/Loader";
 import Subheadings from "../components/atoms/Subheadings";
 import Errors from "../components/atoms/Errors";
@@ -58,7 +58,7 @@ function LoginForm() {
                 />
 
                 {loading && <Loader />}
-                <Buttons text="Login" Icon={Login} type="submit" />
+                <Buttons text="Login" Icon={LogIn} type="submit" />
             </form>
             <p className="text-2xl">
                 Don't have an account?{" "}

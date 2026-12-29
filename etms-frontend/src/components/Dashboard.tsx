@@ -1,19 +1,6 @@
 import { useEffect, useState } from "react";
 import AddExpenseForm from "./AddExpenseForm";
-import {
-    Commute,
-    Delete,
-    Edit,
-    Event,
-    HealthAndSafety,
-    Movie,
-    QuestionMark,
-    ReceiptLong,
-    Restaurant,
-    SentimentNeutral,
-    SentimentVeryDissatisfied,
-    Store,
-} from "@mui/icons-material";
+import { Bus, CalendarDays, CircleQuestionMark, Clapperboard, Frown, HeartPulse, Meh, Pencil, ReceiptText, ShoppingBag, Trash2, Utensils } from "lucide-react";
 import {
     formatDate,
     getCurrentMonth,
@@ -33,13 +20,13 @@ import Errors from "./atoms/Errors";
 import type { Expense, ExpenseInput } from "../types";
 
 const categoryIcons: { [key: string]: React.ReactNode } = {
-    Food: <Restaurant style={{ fontSize: "3.6rem" }} />,
-    Entertainment: <Movie style={{ fontSize: "3.6rem" }} />,
-    Transport: <Commute style={{ fontSize: "3.6rem" }} />,
-    Shopping: <Store style={{ fontSize: "3.6rem" }} />,
-    Bills: <ReceiptLong style={{ fontSize: "3.6rem" }} />,
-    Health: <HealthAndSafety style={{ fontSize: "3.6rem" }} />,
-    Event: <Event style={{ fontSize: "3.6rem" }} />,
+    Food: <Utensils size={36} />,
+    Entertainment: <Clapperboard size={36} />,
+    Transport: <Bus size={36} />,
+    Shopping: <ShoppingBag size={36} />,
+    Bills: <ReceiptText size={36} />,
+    Health: <HeartPulse size={36} />,
+    Event: <CalendarDays size={36} />,
 };
 
 function Dashboard() {
@@ -106,15 +93,15 @@ function Dashboard() {
                             <h3 className="text-2xl font-normal flex flex-col items-center justify-center gap-4">
                                 <>
                                     Looks like either you are broke{" "}
-                                    <SentimentNeutral
-                                        style={{ fontSize: "3.6rem" }}
+                                    <Meh
+                                        size={36}
                                     />
                                 </>
                                 <br />
                                 <>
                                     or you don't need us{" "}
-                                    <SentimentVeryDissatisfied
-                                        style={{ fontSize: "3.6rem" }}
+                                    <Frown
+                                        size={36}
                                     />
                                 </>
                             </h3>
@@ -206,7 +193,7 @@ function ExpenseCard({ expenseData, onEdit, onDelete }: ExpenseCardProps) {
     return (
         <div className="p-4 flex flex-col items-start justify-evenly gap-4 w-screen">
             {categoryIcons[expenseData.category_name ?? ""] || (
-                <QuestionMark style={{ fontSize: "3.6rem" }} />
+                <CircleQuestionMark size={36} />
             )}
             <p className="p-4 text-2xl font-medium self-end">
                 {formatDate(expenseData.date)}
@@ -223,7 +210,7 @@ function ExpenseCard({ expenseData, onEdit, onDelete }: ExpenseCardProps) {
                     className="icon-button"
                     aria-label={`Edit ${expenseData.title}`}
                 >
-                    <Edit style={{ fontSize: "3.2rem" }} />
+                    <Pencil size={32} />
                 </button>
                 <button
                     type="button"
@@ -231,7 +218,7 @@ function ExpenseCard({ expenseData, onEdit, onDelete }: ExpenseCardProps) {
                     className="icon-button"
                     aria-label={`Delete ${expenseData.title}`}
                 >
-                    <Delete style={{ fontSize: "3.2rem" }} />
+                    <Trash2 size={32} />
                 </button>
             </div>
         </div>
