@@ -8,16 +8,10 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'name', 'role', 'token', 
-                ]
+        fields = ['id', 'username', 'email', 'name', 'role']
 
     def get_name(self, obj):
-        firstname = obj.first_name
-        lastname = obj.last_name
-        name = firstname + ' ' + lastname
-        if name == '':
-            name = obj.email[:5]
-        return name
+        return obj.get_full_name() or obj.email.split('@')[0]
 
 
 class RegisterUserSerializer(serializers.ModelSerializer):

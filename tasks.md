@@ -24,20 +24,17 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 - [x] Weak passwords are rejected, and the sign-up page says why
 - [x] Signing up goes to the login page
 - [x] No more `setImmediate` console error when saving an expense
+- [x] Registering an existing email shows a clear message instead of a 500 error
+- [x] The `User` model matches its migrations, and emails stay unique
+- [x] `GET /users/profile/` works
+- [x] Amounts must be greater than zero
+- [x] CORS settings cleaned up
 
 ## Bugs
 
 ### Medium
 
-- [ ] **Registering an existing email returns a 500 error** instead of a clear message.
-- [ ] **`User` model and migrations do not match.** `makemigrations` would remove the unique rule on email. Add `unique=True` to the model instead.
-- [ ] **`GET /users/profile/` returns a 500 error.** The view defines `get_user` instead of `get_object`, and the serializer lists a `token` field that the model does not have.
-- [ ] **Negative amounts are accepted** when creating an expense.
 - [ ] **Sessions end after 60 minutes.** The frontend never uses the refresh token.
-
-### Low
-
-- [ ] `CORS_ALLOW_ALL_ORIGIN` in `settings.py` is misspelled, so it does nothing. Remove it and keep the allowed origins list.
 
 ## To do
 

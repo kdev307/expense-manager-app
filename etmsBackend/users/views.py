@@ -14,7 +14,7 @@ class UserProfileView(generics.RetrieveAPIView):
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated]
 
-    def get_user(self):
+    def get_object(self):
         return self.request.user
 
 
