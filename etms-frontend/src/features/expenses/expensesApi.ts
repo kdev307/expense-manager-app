@@ -6,13 +6,14 @@ export interface Expense {
     category: number | null;
     category_name?: string;
     amount: string; // The API sends decimals as strings
-    date: string;
+    date: string; // YYYY-MM-DD
 }
 
 export interface ExpenseInput {
     title: string;
     category: number;
     amount: number;
+    date: string;
 }
 
 const expensesApi = api.injectEndpoints({

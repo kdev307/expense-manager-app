@@ -18,7 +18,7 @@ import DeleteExpenseDialog from "./DeleteExpenseDialog";
 import ExpenseForm from "./ExpenseForm";
 import ExpenseList from "./ExpenseList";
 import { useGetExpensesQuery, type Expense } from "./expensesApi";
-import { monthAndYear, monthName } from "./format";
+import { monthAndYear, monthName, parseDate } from "./format";
 import MonthOverview from "./MonthOverview";
 import MonthPicker from "./MonthPicker";
 import {
@@ -49,6 +49,10 @@ function DashboardPage() {
     const isCurrent = month.getTime() === thisMonth.getTime();
     const until = lastDayToShow(month, today);
 
+    const showMonth = (month: Date) =>
+        setChosenMonth(
+            month.getTime() === thisMonth.getTime() ? null : month
+        );
     const openForm = (expense: Expense | null) => {
         setEditing(expense);
         setIsFormOpen(true);
@@ -77,13 +81,7 @@ function DashboardPage() {
                             earliestMonth(expenses.data ?? []) ?? thisMonth
                         }
                         latest={thisMonth}
-                        onChange={(month) =>
-                            setChosenMonth(
-                                month.getTime() === thisMonth.getTime()
-                                    ? null
-                                    : month
-                            )
-                        }
+                        onChange={showMonth}
                     />
                     <Button onClick={() => openForm(null)}>
                         <Plus />
@@ -174,10 +172,10 @@ function DashboardPage() {
                         <ExpenseForm
                             expense={editing}
                             categories={categories.data}
-                            onSaved={() => {
+                            onSaved={(date) => {
                                 setIsFormOpen(false);
-                                // New expenses are dated today, so show them
-                                if (!editing) setChosenMonth(null);
+                                // Its month may not be the one on screen
+                                showMonth(startOfMonth(parseDate(date)));
                             }}
                         />
                     ) : categories.isError ? (

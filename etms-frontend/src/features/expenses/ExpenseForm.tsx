@@ -21,6 +21,9 @@ import {
     useUpdateExpenseMutation,
     type Expense,
 } from "./expensesApi";
+import { toDateString } from "./format";
+
+const EARLIEST_DATE = "2000-01-01"; // The API has the same limit
 
 const schema = z.object({
     title: z.string().trim().min(1, "Enter a title."),
@@ -35,12 +38,20 @@ const schema = z.object({
         .refine((amount) => Number(amount) > 0, {
             message: "The amount must be more than zero.",
         }),
+    date: z.iso
+        .date("Choose a date.")
+        .refine((date) => date >= EARLIEST_DATE, {
+            message: "The date must be after 1999.",
+        })
+        .refine((date) => date <= toDateString(new Date()), {
+            message: "The date cannot be in the future.",
+        }),
 });
 
 interface ExpenseFormProps {
     expense: Expense | null; // null adds a new expense
     categories: Category[];
-    onSaved: () => void;
+    onSaved: (date: string) => void;
 }
 
 function ExpenseForm({ expense, categories, onSaved }: ExpenseFormProps) {
@@ -52,15 +63,17 @@ function ExpenseForm({ expense, categories, onSaved }: ExpenseFormProps) {
             title: expense?.title ?? "",
             category: expense?.category ? String(expense.category) : "",
             amount: expense ? String(Number(expense.amount)) : "",
+            date: expense?.date ?? toDateString(new Date()),
         },
     });
     const { errors, isSubmitting } = formState;
 
-    const onSubmit = handleSubmit(async ({ title, category, amount }) => {
+    const onSubmit = handleSubmit(async ({ title, category, amount, date }) => {
         const values = {
             title,
             category: Number(category),
             amount: Number(amount),
+            date,
         };
         const { error } = expense
             ? await updateExpense({ id: expense.id, ...values })
@@ -68,14 +81,14 @@ function ExpenseForm({ expense, categories, onSaved }: ExpenseFormProps) {
         if (error) {
             showServerErrors(
                 error,
-                ["title", "category", "amount"],
+                ["title", "category", "amount", "date"],
                 setError,
                 "Could not save the expense. Please try again."
             );
             return;
         }
         toast.success(expense ? "Expense updated" : "Expense added");
-        onSaved();
+        onSaved(date);
     });
 
     return (
@@ -120,6 +133,15 @@ function ExpenseForm({ expense, categories, onSaved }: ExpenseFormProps) {
                     autoComplete="off"
                     error={errors.amount}
                     {...register("amount")}
+                />
+                <TextField
+                    id="date"
+                    label="Date"
+                    type="date"
+                    min={EARLIEST_DATE}
+                    max={toDateString(new Date())}
+                    error={errors.date}
+                    {...register("date")}
                 />
                 <FieldError>{errors.root?.message}</FieldError>
                 <SubmitButton pending={isSubmitting}>

@@ -1,4 +1,7 @@
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from .models import Category, Expense
@@ -29,6 +32,28 @@ class ExpenseTests(APITestCase):
                 response = self.create(amount=amount)
                 self.assertEqual(response.status_code, 400)
                 self.assertIn("amount", response.data)
+
+    def test_date_can_be_chosen_and_changed(self):
+        expense = self.create(date="2025-03-14").data
+        self.assertEqual(expense["date"], "2025-03-14")
+        url = f"/api/expenses/{expense['id']}/"
+        changes = {"title": "Lunch", "category": self.food.id, "amount": "100"}
+        self.assertEqual(self.client.put(url, {**changes, "date": "2025-02-01"}).data["date"], "2025-02-01")
+        # Leaving the date out keeps it
+        self.assertEqual(self.client.put(url, changes).data["date"], "2025-02-01")
+
+    def test_date_is_today_unless_given(self):
+        self.assertEqual(self.create().data["date"], str(timezone.localdate()))
+
+    def test_impossible_dates_are_rejected(self):
+        today = timezone.localdate()
+        # It can already be tomorrow where the user is
+        self.assertEqual(self.create(date=today + timedelta(days=1)).status_code, 201)
+        for date in [today + timedelta(days=2), "1999-12-31", "2025-02-30"]:
+            with self.subTest(date=date):
+                response = self.create(date=date)
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("date", response.data)
 
     def test_update_returns_the_updated_expense(self):
         expense_id = self.create().data["id"]

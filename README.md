@@ -7,7 +7,7 @@ A full-stack app for tracking personal expenses, with a monthly spending summary
 - **Accounts** – sign up and log in with email. Weak passwords and duplicate emails are explained next to the field. Sessions use JWT and refresh automatically.
 - **Continue with Google** – optional, and shown only after you [set it up](#google-sign-in-optional).
 - **Private data** – each user can only see and change their own expenses.
-- **Expense management** – add, edit and delete expenses with a title, category and amount. Deleting asks for confirmation.
+- **Expense management** – add, edit and delete expenses with a title, category, amount and date. Deleting asks for confirmation.
 - **Monthly overview** – total spent, number of expenses, top category and spending by category for any month. Pick the month and year at the top of the dashboard.
 - **Charts** – a pie of this month's spending by category, this month against last month, day by day, and totals for the last 6 months. The figures can also be read as text.
 - **Profile** – change your name, email or password. A new password logs out your other devices.

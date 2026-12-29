@@ -33,5 +33,14 @@ export const monthAndYear = (date: Date) =>
 
 // Dates arrive as YYYY-MM-DD. Adding a time keeps them on the same day in
 // every time zone.
-export const formatDate = (date: string) =>
-    day.format(new Date(`${date}T00:00`));
+export const parseDate = (date: string) => new Date(`${date}T00:00`);
+
+export const formatDate = (date: string) => day.format(parseDate(date));
+
+// The user's own date, as toISOString would give the date in UTC
+export const toDateString = (date: Date) =>
+    [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0"),
+    ].join("-");

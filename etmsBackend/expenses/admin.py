@@ -15,7 +15,6 @@ class ExpenseAdmin(ModelAdmin):
     list_select_related = ['user', 'category']
     search_fields = ['title', 'user__email']
     autocomplete_fields = ['user', 'category']
-    readonly_fields = ['date']
     ordering = ['-date', '-id']
     list_per_page = 50
 

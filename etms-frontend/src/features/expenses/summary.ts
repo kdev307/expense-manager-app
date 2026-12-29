@@ -1,4 +1,5 @@
 import type { Expense } from "./expensesApi";
+import { parseDate } from "./format";
 
 export interface CategoryTotal {
     category: string;
@@ -30,7 +31,7 @@ export function earliestMonth(expenses: Expense[]): Date | null {
         (oldest, { date }) => (date < oldest ? date : oldest),
         expenses[0].date
     );
-    return startOfMonth(new Date(`${oldest}T00:00`));
+    return startOfMonth(parseDate(oldest));
 }
 
 // Summaries of the current month run up to today, and others to their last day

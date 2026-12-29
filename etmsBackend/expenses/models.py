@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.conf import settings
+from django.utils import timezone
 # from django.contrib import User
 
 # Create your models here.
@@ -26,7 +27,7 @@ class Expense(models.Model):
         decimal_places=2,
         validators=[MinValueValidator(Decimal('0.01'))],
     )
-    date = models.DateField(auto_now_add=True)  
+    date = models.DateField(default=timezone.localdate)
 
     def __str__(self):
         return f"{self.user.username} - {self.amount}"

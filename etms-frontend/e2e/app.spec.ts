@@ -36,7 +36,8 @@ async function addExpense(
     page: Page,
     title: string,
     amount: string,
-    category: string
+    category: string,
+    date?: string // Today when left out
 ) {
     await page.getByRole("button", { name: "Add expense" }).click();
     const form = page.getByRole("dialog");
@@ -44,6 +45,7 @@ async function addExpense(
     await form.getByLabel("Title").fill(title);
     await form.getByLabel("Category").selectOption({ label: category });
     await form.getByLabel("Amount").fill(amount);
+    if (date) await form.getByLabel("Date").fill(date);
     await form.getByRole("button", { name: "Add expense" }).click();
     await expect(form).toBeHidden();
     await expect(
@@ -330,53 +332,68 @@ test("the pie chart shows each category's share", async ({ page }) => {
     ).toHaveText(["Food75%₹75.00", "Transport25%₹25.00"]);
 });
 
-test("earlier months can be opened", async ({ page }) => {
-    // The API dates new expenses today, so older ones are made up here
-    const today = new Date();
-    const lastYear = today.getFullYear() - 1;
-    const expense = (id: number, title: string, date: string) => ({
-        id,
-        title,
-        date,
-        amount: "100.00",
-        category: null,
-        category_name: null,
-    });
-    await page.route("**/api/expenses/", (route) =>
-        route.request().method() === "GET"
-            ? route.fulfill({
-                  headers: { "Access-Control-Allow-Origin": "*" },
-                  json: [
-                      expense(1, "Old tea", `${lastYear}-01-31`),
-                      expense(2, "Old bus", `${lastYear}-02-28`),
-                      expense(3, "Old book", `${lastYear}-02-01`),
-                  ],
-              })
-            : route.fallback()
-    );
+test("expenses can be dated and found by month", async ({ page }) => {
+    const lastYear = new Date().getFullYear() - 1;
     await startLoggedIn(page);
-    await expect(page.getByText(/^No expenses in/)).toBeVisible();
     await expect(
         page.getByRole("button", { name: "Next month" })
     ).toBeDisabled();
 
-    await page.getByLabel("Year").selectOption(String(lastYear));
-    await page
-        .getByRole("combobox", { name: "Month" })
-        .selectOption("February");
+    // Saving opens the month of the expense
+    await addExpense(page, "Old tea", "100", "Food", `${lastYear}-01-31`);
+    await expect(
+        page.getByRole("group", { name: "Spent in January" })
+    ).toContainText("₹100.00");
+    await addExpense(page, "Old bus", "150", "Food", `${lastYear}-02-28`);
+    await addExpense(page, "Old book", "50", "Food", `${lastYear}-02-01`);
     await expect(
         page.getByRole("group", { name: "Spent in February" })
     ).toContainText("₹200.00");
     await expect(page.getByText("₹100 more than in January")).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Edit Old/ })).toHaveCount(2);
 
-    await page.getByRole("button", { name: "Previous month" }).click();
+    // Changing the date moves it
+    await page.getByRole("button", { name: "Edit Old book" }).click();
+    const form = page.getByRole("dialog");
+    await expect(form.getByLabel("Date")).toHaveValue(`${lastYear}-02-01`);
+    await form.getByLabel("Date").fill(`${lastYear}-01-15`);
+    await form.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByRole("button", { name: /^Edit Old/ })).toHaveCount(2);
     await expect(
-        page.getByRole("button", { name: "Edit Old tea" })
-    ).toBeVisible();
+        page.getByRole("group", { name: "Spent in January" })
+    ).toContainText("₹150.00");
     await expect(
         page.getByRole("button", { name: "Previous month" })
     ).toBeDisabled();
+
+    await page
+        .getByRole("combobox", { name: "Month" })
+        .selectOption("February");
+    await expect(
+        page.getByRole("button", { name: "Edit Old bus" })
+    ).toBeVisible();
+    await page.getByLabel("Year").selectOption(String(lastYear + 1));
+    await expect(page.getByText(/^No expenses in/)).toBeVisible();
+});
+
+test.describe("early morning in India", () => {
+    test.use({ timezoneId: "Asia/Kolkata" });
+
+    test("new expenses get the local date", async ({ page }) => {
+        await startLoggedIn(page);
+        // 1 am in India, when it is still the day before in UTC
+        await page.clock.setFixedTime(new Date("2026-03-10T19:30:00Z"));
+        await page.getByRole("button", { name: "Add expense" }).click();
+        const date = page.getByRole("dialog").getByLabel("Date");
+        await expect(date).toHaveValue("2026-03-11");
+        await date.fill("2026-03-12");
+        await page
+            .getByRole("dialog")
+            .getByRole("button", { name: "Add expense" })
+            .click();
+        await expect(
+            page.getByText("The date cannot be in the future.")
+        ).toBeVisible();
+    });
 });
 
 test.describe("profile", () => {

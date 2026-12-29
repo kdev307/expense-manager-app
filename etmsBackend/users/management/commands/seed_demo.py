@@ -54,12 +54,7 @@ class Command(BaseCommand):
                 raise CommandError(f'{email} already has expenses. Add --replace to delete them and start again.')
             existing.delete()
 
-        expenses, dates = self.build(user, months)
-        created = Expense.objects.bulk_create(expenses)
-        # Expense.date is always set to today on creation, so change it afterwards
-        for expense, date in zip(created, dates):
-            expense.date = date
-        Expense.objects.bulk_update(created, ['date'], batch_size=500)
+        created = Expense.objects.bulk_create(self.build(user, months))
 
         self.stdout.write(self.style.SUCCESS(f'Added {len(created)} expenses to {email}'))
         if email == DEMO_EMAIL:
@@ -84,5 +79,4 @@ class Command(BaseCommand):
                         entries.append((date, title, categories[name], amount))
             month = (month - timedelta(days=1)).replace(day=1)
         entries.sort(key=lambda entry: entry[0]) # Newest get the highest IDs
-        expenses = [Expense(user=user, title=t, category=c, amount=a) for _, t, c, a in entries]
-        return expenses, [entry[0] for entry in entries]
+        return [Expense(user=user, date=d, title=t, category=c, amount=a) for d, t, c, a in entries]
