@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { loadSession, type Session } from "./session";
+import { loadSession, type Session, type User } from "./session";
 
 const authSlice = createSlice({
     name: "auth",
@@ -18,6 +18,9 @@ const authSlice = createSlice({
                 state.session.refresh = action.payload.refresh;
             }
         },
+        userUpdated(state, action: PayloadAction<User>) {
+            if (state.session) state.session.user = action.payload;
+        },
         loggedOut(state) {
             state.session = null;
         },
@@ -28,6 +31,7 @@ const authSlice = createSlice({
     },
 });
 
-export const { loggedIn, tokensRefreshed, loggedOut } = authSlice.actions;
+export const { loggedIn, tokensRefreshed, userUpdated, loggedOut } =
+    authSlice.actions;
 export const { selectSession, selectUser } = authSlice.selectors;
 export default authSlice;

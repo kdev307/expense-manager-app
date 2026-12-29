@@ -6,6 +6,7 @@ import LoginPage from "./features/auth/LoginPage";
 import SignUpPage from "./features/auth/SignUpPage";
 import DashboardPage from "./features/expenses/DashboardPage";
 import ManageFriendsPage from "./features/friends/ManageFriendsPage";
+import ProfilePage from "./features/profile/ProfilePage";
 
 function RequireUser() {
     const user = useAppSelector(selectUser);
@@ -27,6 +28,7 @@ function App() {
                         path="manage-friends"
                         element={<ManageFriendsPage />}
                     />
+                    <Route path="profile" element={<ProfilePage />} />
                 </Route>
                 <Route element={<GuestsOnly />}>
                     <Route path="login" element={<LoginPage />} />

@@ -23,6 +23,15 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 - [x] Loading, empty and error states, toasts and a delete confirmation
 - [x] API tests, and browser tests for the main flows
 - [x] Default categories are created by a migration
+- [x] Optional Google sign-in
+- [x] Black, white and gray theme
+- [x] Charts for this month against last month, and for the last 6 months
+- [x] Pie chart of spending by category
+- [x] Month and year picker for looking back at earlier spending
+- [x] Automatic login during development
+- [x] Profile page to change the name, email and password
+- [x] Admin panel with an overview, and lists of users, expenses and categories
+- [x] Command that adds sample data
 
 ### Fixed bugs
 
@@ -44,6 +53,7 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 ## Bugs
 
 - [ ] **Expense dates use UTC.** In India, an expense added before 5:30 am is saved with the previous day's date.
+- [ ] **Very long emails fail at sign-up.** Emails over 150 characters pass validation but do not fit in the username.
 
 ## To do
 
@@ -53,8 +63,6 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 - [ ] Build the Get Premium flow and decide what premium includes
 - [ ] Let users choose the expense date (it is always set to today)
 - [ ] Search, filter and sort expenses, with pagination
-- [ ] Charts and month-by-month history, using Recharts
-- [ ] Register the models in Django admin
 
 ### Professional revamp
 
@@ -72,5 +80,5 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 
 1. Add GitHub Actions, so every push is checked.
 2. Let users choose the expense date, which also fixes the date bug.
-3. Add search, charts and history.
+3. Add search.
 4. Decide how Friends and Premium should work, then build them.

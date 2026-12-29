@@ -1,4 +1,5 @@
-import { BadgeCheck, LogOut } from "lucide-react";
+import { BadgeCheck, LogOut, UserRound } from "lucide-react";
+import { Link } from "react-router";
 import { useAppDispatch } from "@/app/hooks";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,12 +13,17 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { loggedOut } from "./authSlice";
+import { stopAutoLogin } from "./devLogin";
 import type { User } from "./session";
 
 const roleLabels = { admin: "Admin", premium: "Premium", normal: null };
 
 function AccountMenu({ user }: { user: User }) {
     const dispatch = useAppDispatch();
+    const logOut = () => {
+        stopAutoLogin();
+        dispatch(loggedOut());
+    };
     const roleLabel = roleLabels[user.role];
     const initials = user.name
         .split(" ")
@@ -50,6 +56,10 @@ function AccountMenu({ user }: { user: User }) {
                     </DropdownMenuLabel>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem render={<Link to="/profile" />}>
+                    <UserRound />
+                    Profile
+                </DropdownMenuItem>
                 {user.role === "normal" && (
                     <DropdownMenuItem disabled>
                         <BadgeCheck />
@@ -59,7 +69,7 @@ function AccountMenu({ user }: { user: User }) {
                         </Badge>
                     </DropdownMenuItem>
                 )}
-                <DropdownMenuItem onClick={() => dispatch(loggedOut())}>
+                <DropdownMenuItem onClick={logOut}>
                     <LogOut />
                     Log out
                 </DropdownMenuItem>

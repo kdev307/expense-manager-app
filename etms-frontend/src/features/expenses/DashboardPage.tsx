@@ -1,5 +1,5 @@
 import { CircleAlert, Plus, ReceiptText } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useAppSelector } from "@/app/hooks";
 import EmptyState from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
@@ -18,8 +18,19 @@ import DeleteExpenseDialog from "./DeleteExpenseDialog";
 import ExpenseForm from "./ExpenseForm";
 import ExpenseList from "./ExpenseList";
 import { useGetExpensesQuery, type Expense } from "./expensesApi";
+import { monthAndYear, monthName } from "./format";
 import MonthOverview from "./MonthOverview";
-import { summariseMonth } from "./summary";
+import MonthPicker from "./MonthPicker";
+import {
+    earliestMonth,
+    inMonth,
+    lastDayToShow,
+    startOfMonth,
+    summariseMonth,
+} from "./summary";
+
+// Loaded separately, because the chart library is large
+const SpendingCharts = lazy(() => import("./SpendingCharts"));
 
 function DashboardPage() {
     const user = useAppSelector(selectUser);
@@ -29,11 +40,20 @@ function DashboardPage() {
     const [editing, setEditing] = useState<Expense | null>(null);
     const [deleting, setDeleting] = useState<Expense | null>(null);
 
+    // Null follows the current month
+    const [chosenMonth, setChosenMonth] = useState<Date | null>(null);
+
+    const today = new Date();
+    const thisMonth = startOfMonth(today);
+    const month = chosenMonth ?? thisMonth;
+    const isCurrent = month.getTime() === thisMonth.getTime();
+    const until = lastDayToShow(month, today);
+
     const openForm = (expense: Expense | null) => {
         setEditing(expense);
         setIsFormOpen(true);
     };
-    const newestFirst = [...(expenses.data ?? [])].sort(
+    const newestFirst = inMonth(expenses.data ?? [], month).sort(
         (a, b) => b.date.localeCompare(a.date) || b.id - a.id
     );
 
@@ -47,30 +67,58 @@ function DashboardPage() {
                     <p className="text-sm text-muted-foreground">
                         Hello {user?.name.split(" ")[0]}, here is your spending
                         for{" "}
-                        {new Date().toLocaleDateString("en-IN", {
-                            month: "long",
-                            year: "numeric",
-                        })}
-                        .
+                        {monthAndYear(month)}.
                     </p>
                 </div>
-                <Button onClick={() => openForm(null)}>
-                    <Plus />
-                    Add expense
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                    <MonthPicker
+                        month={month}
+                        earliest={
+                            earliestMonth(expenses.data ?? []) ?? thisMonth
+                        }
+                        latest={thisMonth}
+                        onChange={(month) =>
+                            setChosenMonth(
+                                month.getTime() === thisMonth.getTime()
+                                    ? null
+                                    : month
+                            )
+                        }
+                    />
+                    <Button onClick={() => openForm(null)}>
+                        <Plus />
+                        Add expense
+                    </Button>
+                </div>
             </div>
 
             {expenses.data ? (
                 <>
                     <MonthOverview
-                        summary={summariseMonth(expenses.data, new Date())}
+                        key={`overview-${month.getTime()}`}
+                        summary={summariseMonth(expenses.data, until)}
+                        period={
+                            isCurrent ? "this month" : `in ${monthName(month)}`
+                        }
                     />
+                    {expenses.data.length > 0 && (
+                        <Suspense fallback={<Skeleton className="h-80" />}>
+                            <SpendingCharts
+                                expenses={expenses.data}
+                                until={until}
+                                isCurrent={isCurrent}
+                            />
+                        </Suspense>
+                    )}
                     <Card className="gap-0 pb-0">
                         <CardHeader className="border-b">
-                            <CardTitle>All expenses</CardTitle>
+                            <CardTitle>
+                                Expenses in {monthAndYear(month)}
+                            </CardTitle>
                         </CardHeader>
                         {newestFirst.length > 0 ? (
                             <ExpenseList
+                                key={month.getTime()}
                                 expenses={newestFirst}
                                 onEdit={openForm}
                                 onDelete={setDeleting}
@@ -78,8 +126,16 @@ function DashboardPage() {
                         ) : (
                             <EmptyState
                                 Icon={ReceiptText}
-                                title="No expenses yet"
-                                description="Add your first expense to see where your money goes."
+                                title={
+                                    expenses.data.length > 0
+                                        ? `No expenses in ${monthAndYear(month)}`
+                                        : "No expenses yet"
+                                }
+                                description={
+                                    expenses.data.length > 0
+                                        ? "Choose another month to see its expenses."
+                                        : "Add your first expense to see where your money goes."
+                                }
                             />
                         )}
                     </Card>
@@ -118,7 +174,11 @@ function DashboardPage() {
                         <ExpenseForm
                             expense={editing}
                             categories={categories.data}
-                            onSaved={() => setIsFormOpen(false)}
+                            onSaved={() => {
+                                setIsFormOpen(false);
+                                // New expenses are dated today, so show them
+                                if (!editing) setChosenMonth(null);
+                            }}
                         />
                     ) : categories.isError ? (
                         <div className="grid gap-3">

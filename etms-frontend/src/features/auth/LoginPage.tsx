@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import SubmitButton from "@/components/SubmitButton";
@@ -6,7 +7,9 @@ import TextField from "@/components/TextField";
 import { FieldError, FieldGroup } from "@/components/ui/field";
 import { getStatus } from "@/lib/errors";
 import AuthCard from "./AuthCard";
+import GoogleSignIn from "./GoogleSignIn";
 import { useLogInMutation } from "./authApi";
+import { devLogin, shouldAutoLogin, stopAutoLogin } from "./devLogin";
 
 const schema = z.object({
     email: z.email("Enter a valid email address."),
@@ -17,7 +20,7 @@ function LoginPage() {
     const [logIn] = useLogInMutation();
     const { register, handleSubmit, setError, formState } = useForm({
         resolver: zodResolver(schema),
-        defaultValues: { email: "", password: "" },
+        defaultValues: devLogin ?? { email: "", password: "" },
     });
     const { errors, isSubmitting } = formState;
 
@@ -32,6 +35,12 @@ function LoginPage() {
                     : "Could not log in. Please try again.",
         });
     });
+
+    useEffect(() => {
+        if (!devLogin || !shouldAutoLogin()) return;
+        stopAutoLogin(); // One attempt, so a failure leaves the form usable
+        logIn(devLogin);
+    }, [logIn]);
 
     return (
         <AuthCard
@@ -65,6 +74,7 @@ function LoginPage() {
                     <SubmitButton pending={isSubmitting}>Log in</SubmitButton>
                 </FieldGroup>
             </form>
+            <GoogleSignIn />
         </AuthCard>
     );
 }

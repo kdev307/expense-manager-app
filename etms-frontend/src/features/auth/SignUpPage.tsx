@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -8,7 +9,9 @@ import TextField from "@/components/TextField";
 import { FieldError, FieldGroup } from "@/components/ui/field";
 import { showServerErrors } from "@/lib/errors";
 import AuthCard from "./AuthCard";
+import GoogleSignIn from "./GoogleSignIn";
 import { useSignUpMutation } from "./authApi";
+import { stopAutoLogin } from "./devLogin";
 
 // Field names match the API, so its errors appear next to the right field.
 // The API also checks how strong the password is.
@@ -39,6 +42,8 @@ function SignUpPage() {
         },
     });
     const { errors, isSubmitting } = formState;
+
+    useEffect(stopAutoLogin, []);
 
     const onSubmit = handleSubmit(
         async ({ first_name, last_name, email, password }) => {
@@ -120,6 +125,7 @@ function SignUpPage() {
                     </SubmitButton>
                 </FieldGroup>
             </form>
+            <GoogleSignIn />
         </AuthCard>
     );
 }

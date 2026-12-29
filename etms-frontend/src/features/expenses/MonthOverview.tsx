@@ -1,10 +1,10 @@
 import {
     Card,
-    CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
+import CategoryBreakdown from "./CategoryBreakdown";
 import { formatAmount } from "./format";
 import type { MonthSummary } from "./summary";
 
@@ -21,48 +21,26 @@ function Stat({ label, value }: { label: string; value: string }) {
     );
 }
 
-function MonthOverview({ summary }: { summary: MonthSummary }) {
+interface MonthOverviewProps {
+    summary: MonthSummary;
+    period: string; // Such as "this month" or "in November"
+}
+
+function MonthOverview({ summary, period }: MonthOverviewProps) {
     const { total, count, categories } = summary;
-    const highest = categories[0]?.amount ?? 0;
 
     return (
-        <section aria-label="This month" className="grid gap-4">
+        <section aria-label="Overview" className="grid gap-4">
             <div className="grid gap-4 sm:grid-cols-3">
-                <Stat label="Spent this month" value={formatAmount(total)} />
-                <Stat label="Expenses this month" value={String(count)} />
+                <Stat label={`Spent ${period}`} value={formatAmount(total)} />
+                <Stat label={`Expenses ${period}`} value={String(count)} />
                 <Stat
                     label="Top category"
-                    value={categories[0]?.category ?? "None yet"}
+                    value={categories[0]?.category ?? "None"}
                 />
             </div>
-            {categories.length > 0 && (
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Spending by category</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <ul className="grid gap-3">
-                            {categories.map(({ category, amount }) => (
-                                <li key={category} className="grid gap-1.5">
-                                    <div className="flex justify-between gap-4 text-sm">
-                                        <span>{category}</span>
-                                        <span className="tabular-nums">
-                                            {formatAmount(amount)}
-                                        </span>
-                                    </div>
-                                    <div className="h-2 rounded-full bg-muted">
-                                        <div
-                                            className="h-full rounded-full bg-primary"
-                                            style={{
-                                                width: `${(amount / highest) * 100}%`,
-                                            }}
-                                        />
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
-                    </CardContent>
-                </Card>
+            {total > 0 && (
+                <CategoryBreakdown total={total} categories={categories} />
             )}
         </section>
     );

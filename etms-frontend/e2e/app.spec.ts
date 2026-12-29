@@ -217,3 +217,226 @@ test.describe("sessions", () => {
         await expect(page).toHaveURL(/\/login$/);
     });
 });
+
+test("charts follow the expenses", async ({ page }) => {
+    await startLoggedIn(page);
+    await expect(page.getByRole("region", { name: "Trends" })).toHaveCount(0);
+    await addExpense(page, "Tea", "20", "Food");
+    await addExpense(page, "Bus", "30", "Transport");
+
+    const trends = page.getByRole("region", { name: "Trends" });
+    await trends.getByText("View as table").last().click();
+    await expect(
+        trends.getByRole("table", { name: "Last 6 months" })
+    ).toContainText("₹50.00");
+    await expect(trends.locator(".recharts-bar-rectangle path")).toHaveCount(1);
+});
+
+test("long lists are shown in parts", async ({ page }) => {
+    await startLoggedIn(page);
+    for (let i = 1; i <= 11; i++) {
+        await addExpense(page, `Item ${i} of 11`, "10", "Food");
+    }
+    const first = page.getByRole("button", { name: "Edit Item 1 of 11" });
+    await expect(first).toHaveCount(0);
+    await page.getByRole("button", { name: "Show more (1 left)" }).click();
+    await expect(first).toBeVisible();
+});
+
+test.describe("Google sign-in", () => {
+    // Stands in for Google and for the token check, which need a real account.
+    // API tests cover the check itself.
+    async function fakeGoogle(page: Page, email: string) {
+        await page.route("https://accounts.google.com/gsi/client", (route) =>
+            route.fulfill({
+                contentType: "text/javascript",
+                body: `let callback;
+                    window.google = { accounts: { id: {
+                        initialize: (options) => { callback = options.callback; },
+                        renderButton: (parent) => {
+                            const button = document.createElement("button");
+                            button.textContent = "Continue with Google";
+                            button.onclick = () => callback({ credential: "token" });
+                            parent.append(button);
+                        },
+                    } } };`,
+            })
+        );
+        await page.route("**/users/google/", async (route) => {
+            const headers = {
+                "Access-Control-Allow-Origin": "*",
+                "Access-Control-Allow-Headers": "*",
+            };
+            const request = route.request();
+            if (request.method() !== "POST") {
+                return route.fulfill({ headers, json: { client_id: "test" } });
+            }
+            const { password } = request.postDataJSON();
+            if (!password) {
+                return route.fulfill({ status: 409, headers, json: {} });
+            }
+            const response = await page.request.post(
+                request.url().replace("google", "login"),
+                { data: { username: email, password } }
+            );
+            return response.ok()
+                ? route.fulfill({ headers, json: await response.json() })
+                : route.fulfill({ status: 400, headers, json: {} });
+        });
+    }
+
+    test("is hidden until it is set up", async ({ page }) => {
+        const config = page.waitForResponse("**/users/google/");
+        await page.goto("/login");
+        expect(await (await config).json()).toEqual({ client_id: null });
+        await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
+        await expect(page.getByText("or", { exact: true })).toHaveCount(0);
+    });
+
+    test("connects an existing account with its password", async ({ page }) => {
+        const email = newEmail();
+        await fakeGoogle(page, email);
+        await signUp(page, email);
+        await expect(page).toHaveURL(/\/login$/);
+
+        await page.getByRole("button", { name: "Continue with Google" }).click();
+        const dialog = page.getByRole("dialog");
+        await dialog.getByLabel("Account password").fill("wrong");
+        await dialog.getByRole("button", { name: "Connect" }).click();
+        await expect(dialog.getByText("Wrong password.")).toBeVisible();
+        await dialog.getByLabel("Account password").fill(PASSWORD);
+        await dialog.getByRole("button", { name: "Connect" }).click();
+        await expect(
+            page.getByRole("heading", { name: "Dashboard" })
+        ).toBeVisible();
+    });
+});
+
+test("the pie chart shows each category's share", async ({ page }) => {
+    await startLoggedIn(page);
+    await addExpense(page, "Tea", "75", "Food");
+    await addExpense(page, "Bus", "25", "Transport");
+    const pie = page.getByRole("img", { name: /pie chart/i });
+    await page.mouse.move(0, 0);
+    await expect(pie).toContainText("Total spent₹100");
+    await page
+        .getByRole("list", { name: "Categories" })
+        .getByRole("listitem")
+        .first()
+        .hover();
+    await expect(pie).toContainText("Food₹7575%");
+    await expect(
+        page.getByRole("list", { name: "Categories" }).getByRole("listitem")
+    ).toHaveText(["Food75%₹75.00", "Transport25%₹25.00"]);
+});
+
+test("earlier months can be opened", async ({ page }) => {
+    // The API dates new expenses today, so older ones are made up here
+    const today = new Date();
+    const lastYear = today.getFullYear() - 1;
+    const expense = (id: number, title: string, date: string) => ({
+        id,
+        title,
+        date,
+        amount: "100.00",
+        category: null,
+        category_name: null,
+    });
+    await page.route("**/api/expenses/", (route) =>
+        route.request().method() === "GET"
+            ? route.fulfill({
+                  headers: { "Access-Control-Allow-Origin": "*" },
+                  json: [
+                      expense(1, "Old tea", `${lastYear}-01-31`),
+                      expense(2, "Old bus", `${lastYear}-02-28`),
+                      expense(3, "Old book", `${lastYear}-02-01`),
+                  ],
+              })
+            : route.fallback()
+    );
+    await startLoggedIn(page);
+    await expect(page.getByText(/^No expenses in/)).toBeVisible();
+    await expect(
+        page.getByRole("button", { name: "Next month" })
+    ).toBeDisabled();
+
+    await page.getByLabel("Year").selectOption(String(lastYear));
+    await page
+        .getByRole("combobox", { name: "Month" })
+        .selectOption("February");
+    await expect(
+        page.getByRole("group", { name: "Spent in February" })
+    ).toContainText("₹200.00");
+    await expect(page.getByText("₹100 more than in January")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Edit Old/ })).toHaveCount(2);
+
+    await page.getByRole("button", { name: "Previous month" }).click();
+    await expect(
+        page.getByRole("button", { name: "Edit Old tea" })
+    ).toBeVisible();
+    await expect(
+        page.getByRole("button", { name: "Previous month" })
+    ).toBeDisabled();
+});
+
+test.describe("profile", () => {
+    async function openProfile(page: Page) {
+        await page.getByRole("button", { name: "Account menu" }).click();
+        await page.getByRole("menuitem", { name: "Profile" }).click();
+        await expect(
+            page.getByRole("heading", { name: "Profile" })
+        ).toBeVisible();
+    }
+
+    test("name and email can be changed", async ({ page }) => {
+        await startLoggedIn(page);
+        await openProfile(page);
+        const form = page.getByRole("form", { name: "Personal details" });
+        const save = form.getByRole("button", { name: "Save changes" });
+        await expect(save).toBeDisabled();
+
+        const email = newEmail();
+        await form.getByLabel("First name").fill("Meera");
+        await form.getByLabel("Email", { exact: true }).fill(email);
+        await form.getByLabel(/^Current password/).fill("wrong");
+        await save.click();
+        await expect(form.getByText("Wrong password.")).toBeVisible();
+        await form.getByLabel(/^Current password/).fill(PASSWORD);
+        await save.click();
+        await expect(page.getByText("Profile saved.")).toBeVisible();
+
+        // Still there after a reload, in the menu as well
+        await page.reload();
+        await expect(form.getByLabel("First name")).toHaveValue("Meera");
+        await page.getByRole("button", { name: "Account menu" }).click();
+        await expect(page.getByText("Meera Rao")).toBeVisible();
+        await page.getByRole("menuitem", { name: "Log out" }).click();
+        await logIn(page, email);
+        await expect(page.getByText("Hello Meera")).toBeVisible();
+    });
+
+    test("a new password ends other sessions but not this one", async ({
+        page,
+        browser,
+    }) => {
+        const email = await startLoggedIn(page);
+        const other = await (await browser.newContext()).newPage();
+        await other.goto(new URL("/login", page.url()).href);
+        await logIn(other, email);
+        await expect(other.getByText("No expenses yet")).toBeVisible();
+
+        await openProfile(page);
+        const form = page.getByRole("form", { name: "Password" });
+        await form.getByLabel("Current password").fill(PASSWORD);
+        await form.getByLabel("New password", { exact: true }).fill("Other-pass-1357");
+        await form.getByLabel("Confirm new password").fill("Other-pass-1357");
+        await form.getByRole("button", { name: "Change password" }).click();
+        await expect(page.getByText("Password saved.")).toBeVisible();
+
+        await page.reload();
+        await expect(form).toBeVisible();
+        await other.reload();
+        await expect(other).toHaveURL(/\/login$/);
+        await other.context().close();
+    });
+});

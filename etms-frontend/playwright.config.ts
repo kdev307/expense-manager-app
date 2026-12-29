@@ -30,6 +30,7 @@ export default defineConfig({
                 DJANGO_DB_NAME: "e2e.sqlite3",
                 DJANGO_DB_USER: "unused",
                 DJANGO_DB_PASSWORD: "unused",
+                DJANGO_GOOGLE_CLIENT_ID: "",
                 DJANGO_CORS_ORIGINS: "http://localhost:5174",
             },
         },

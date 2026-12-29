@@ -9,6 +9,23 @@ interface SignUpRequest {
     password: string;
 }
 
+async function startSession(
+    _: unknown,
+    {
+        dispatch,
+        queryFulfilled,
+    }: {
+        dispatch: (action: ReturnType<typeof loggedIn>) => unknown;
+        queryFulfilled: Promise<{ data: Session }>;
+    }
+) {
+    try {
+        dispatch(loggedIn((await queryFulfilled).data));
+    } catch {
+        // The form shows the error
+    }
+}
+
 const authApi = api.injectEndpoints({
     endpoints: (build) => ({
         signUp: build.mutation<void, SignUpRequest>({
@@ -24,16 +41,25 @@ const authApi = api.injectEndpoints({
                 method: "POST",
                 body: { username: email, password },
             }),
-            async onQueryStarted(_, { dispatch, queryFulfilled }) {
-                try {
-                    const { data } = await queryFulfilled;
-                    dispatch(loggedIn(data));
-                } catch {
-                    // The form shows the error
-                }
-            },
+            onQueryStarted: startSession,
+        }),
+        // The client ID is null when Google sign-in is not set up
+        getGoogleConfig: build.query<{ client_id: string | null }, void>({
+            query: () => "/users/google/",
+        }),
+        logInWithGoogle: build.mutation<
+            Session,
+            { credential: string; password?: string }
+        >({
+            query: (body) => ({ url: "/users/google/", method: "POST", body }),
+            onQueryStarted: startSession,
         }),
     }),
 });
 
-export const { useSignUpMutation, useLogInMutation } = authApi;
+export const {
+    useSignUpMutation,
+    useLogInMutation,
+    useGetGoogleConfigQuery,
+    useLogInWithGoogleMutation,
+} = authApi;

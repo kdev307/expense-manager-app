@@ -8,6 +8,7 @@ import authSlice, {
     loggedOut,
     selectSession,
     tokensRefreshed,
+    userUpdated,
 } from "../features/auth/authSlice";
 import { saveSession } from "../features/auth/session";
 import { api } from "./api";
@@ -29,7 +30,7 @@ export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
 
 listener.startListening({
-    matcher: isAnyOf(loggedIn, loggedOut, tokensRefreshed),
+    matcher: isAnyOf(loggedIn, loggedOut, tokensRefreshed, userUpdated),
     effect: (action, { dispatch, getState }) => {
         saveSession(selectSession(getState() as RootState));
         // Never show one user's cached data to the next

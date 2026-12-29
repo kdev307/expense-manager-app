@@ -83,6 +83,6 @@ const baseQuery: BaseQueryFn<
 // Features add their own endpoints with api.injectEndpoints
 export const api = createApi({
     baseQuery,
-    tagTypes: ["Expense"],
+    tagTypes: ["Expense", "Profile"],
     endpoints: () => ({}),
 });

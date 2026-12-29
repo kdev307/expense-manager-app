@@ -10,7 +10,13 @@ import "./index.css";
 createRoot(document.getElementById("root")!).render(
     <StrictMode>
         <Provider store={store}>
-            <ThemeProvider attribute="class" disableTransitionOnChange>
+            {/* The script only helps server-rendered pages, and React warns
+                about it here, so mark it as something not to run */}
+            <ThemeProvider
+                attribute="class"
+                disableTransitionOnChange
+                scriptProps={{ type: "application/json" }}
+            >
                 <App />
                 <Toaster position="top-center" />
             </ThemeProvider>
