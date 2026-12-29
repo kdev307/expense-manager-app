@@ -142,7 +142,7 @@ DATABASES = {
         'USER': env('DJANGO_DB_USER'),
         'PASSWORD': env('DJANGO_DB_PASSWORD'),
         'HOST': env('DJANGO_DB_HOST',default='localhost'),
-        'PORT': env('DJANGO_DB_PORT', default='5432'),
+        'PORT': env('DJANGO_DB_PORT', default='5433'),
     }
 }
 
@@ -189,6 +189,4 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173", 
-]
+CORS_ALLOWED_ORIGINS = env.list('DJANGO_CORS_ORIGINS', default=['http://localhost:5173'])

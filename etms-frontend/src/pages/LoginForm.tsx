@@ -41,6 +41,7 @@ function LoginForm() {
             >
                 <Labels text="Email" htmlFor="email" />
                 <Inputs
+                    id="email"
                     type="email"
                     placeholder="john.doe@example.com"
                     value={email}
@@ -49,6 +50,7 @@ function LoginForm() {
 
                 <Labels text="Password" htmlFor="password" />
                 <Inputs
+                    id="password"
                     type="password"
                     placeholder="Enter your registered password"
                     value={password}

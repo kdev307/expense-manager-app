@@ -25,9 +25,11 @@ function Navbar() {
                 </span>
 
                 {/* Menu Toggle Button */}
-                <div
+                <button
+                    type="button"
+                    aria-label={menuOpen ? "Close menu" : "Open menu"}
                     onClick={() => setMenuOpen((prev) => !prev)}
-                    className="focus:outline-none p-4"
+                    className="icon-button p-4"
                 >
                     {menuOpen ? (
                         <Close
@@ -40,11 +42,11 @@ function Navbar() {
                             className="text-gray-700"
                         />
                     )}
-                </div>
+                </button>
             </nav>
 
             <div
-                className={`fixed top-24 right-0 h-full w-[100%] max-w-lg bg-white shadow-lg transform ${
+                className={`fixed top-24 bottom-0 right-0 overflow-y-auto w-[100%] max-w-lg bg-white shadow-lg transform ${
                     menuOpen ? "translate-x-0" : "translate-x-full"
                 } transition-transform duration-300 ease-in-out`}
             >

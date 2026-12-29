@@ -92,11 +92,10 @@ DJANGO_DB_HOST=localhost
 DJANGO_DB_PORT=5432
 ```
 
-Create the tables, add the expense categories and start the server:
+Create the tables and default categories, then start the server:
 
 ```bash
 python manage.py migrate
-python manage.py shell -c "from expenses.models import Category; [Category.objects.get_or_create(name=n) for n in ['Food', 'Entertainment', 'Transport', 'Shopping', 'Bills', 'Health', 'Event']]"
 python manage.py runserver
 ```
 

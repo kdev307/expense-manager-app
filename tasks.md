@@ -14,6 +14,8 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 - [x] README with features, screenshots, setup and API
 - [x] Setup script, and a script that starts both servers
 - [x] Pinned `requirements.txt` and `.env.example` files
+- [x] API tests, and browser tests for the main flows
+- [x] Default categories are created by a migration
 
 ### Fixed bugs
 
@@ -45,7 +47,7 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 - [ ] Let users choose the expense date (it is always set to today)
 - [ ] Search, filter and sort expenses, with pagination
 - [ ] Charts and month-by-month history
-- [ ] Add default categories through a migration, and register the models in Django admin
+- [ ] Register the models in Django admin
 
 ### Professional revamp
 

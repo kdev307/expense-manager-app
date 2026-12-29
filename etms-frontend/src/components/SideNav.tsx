@@ -22,7 +22,7 @@ function SideNav() {
     if (!userInfo) return null;
 
     return (
-        <div className="px-20 mt-40 flex flex-col items-start justify-between gap-20">
+        <div className="px-20 py-40 flex flex-col items-start justify-between gap-20">
             {userInfo.user.role === "admin" ? (
                 <AdminPanelSettings style={{ fontSize: "4.8rem" }} />
             ) : userInfo.user.role === "premium" ? (

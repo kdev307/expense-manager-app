@@ -76,6 +76,7 @@ function AddExpenseForm({
                     <div>
                         <Labels text="Title" htmlFor="title" />
                         <Inputs
+                            id="title"
                             type="text"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
@@ -95,6 +96,7 @@ function AddExpenseForm({
                     <div>
                         <Labels text="Amount" htmlFor="amount" />
                         <Inputs
+                            id="amount"
                             type="number"
                             value={amount}
                             onChange={(e) => setAmount(Number(e.target.value))}

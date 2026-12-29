@@ -2,3 +2,4 @@ __pycache__
 .env
 db.sqlite3
 *.pyc
+e2e.sqlite3

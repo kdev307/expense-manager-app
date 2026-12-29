@@ -59,7 +59,7 @@ if [ -f "$BACKEND/.env" ]; then
 else
     echo "PostgreSQL connection details:"
     ask DJANGO_DB_HOST "  Host" localhost
-    ask DJANGO_DB_PORT "  Port" 5432
+    ask DJANGO_DB_PORT "  Port" 5433
     ask DJANGO_DB_NAME "  Database" expense_manager
     ask DJANGO_DB_USER "  User" postgres
     if [ -z "${DJANGO_DB_PASSWORD:-}" ] && [ -t 0 ]; then
@@ -130,11 +130,5 @@ except psycopg.Error as error:
     print(f"Using the existing database {db['NAME']} on {where}")
 PYTHON
 "$PY" manage.py migrate --verbosity 1
-"$PY" manage.py shell -c "
-from expenses.models import Category
-for name in ['Food', 'Entertainment', 'Transport', 'Shopping', 'Bills', 'Health', 'Event']:
-    Category.objects.get_or_create(name=name)
-print('Categories ready:', Category.objects.count())
-"
 
 printf '\nSetup complete. Start the app with ./scripts/start.sh\n'

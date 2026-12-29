@@ -50,6 +50,7 @@ const SignupForm = () => {
             >
                 <Labels text="First Name" htmlFor="firstName" />
                 <Inputs
+                    id="firstName"
                     type="text"
                     placeholder="John"
                     value={firstName}
@@ -58,6 +59,7 @@ const SignupForm = () => {
 
                 <Labels text="Last Name" htmlFor="lastName" />
                 <Inputs
+                    id="lastName"
                     type="text"
                     placeholder="Doe"
                     value={lastName}
@@ -66,6 +68,7 @@ const SignupForm = () => {
 
                 <Labels text="Email" htmlFor="email" />
                 <Inputs
+                    id="email"
                     type="email"
                     placeholder="john.doe@example.com"
                     value={email}
@@ -74,6 +77,7 @@ const SignupForm = () => {
 
                 <Labels text="Password" htmlFor="password" />
                 <Inputs
+                    id="password"
                     type="password"
                     placeholder="Enter password"
                     value={password}
@@ -82,6 +86,7 @@ const SignupForm = () => {
 
                 <Labels text="Confirm Password" htmlFor="confirmPassword" />
                 <Inputs
+                    id="confirmPassword"
                     type="password"
                     placeholder="Re-enter password"
                     value={confirmPassword}

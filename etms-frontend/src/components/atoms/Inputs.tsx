@@ -1,4 +1,5 @@
 interface InputProps {
+    id?: string;
     type: string;
     placeholder?: string;
     value?: string | number;
@@ -6,9 +7,17 @@ interface InputProps {
     className?: string;
 }
 
-function Inputs({ type, placeholder, value, onChange, className }: InputProps) {
+function Inputs({
+    id,
+    type,
+    placeholder,
+    value,
+    onChange,
+    className,
+}: InputProps) {
     return (
         <input
+            id={id}
             type={type}
             placeholder={placeholder}
             value={value}

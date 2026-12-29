@@ -217,20 +217,22 @@ function ExpenseCard({ expenseData, onEdit, onDelete }: ExpenseCardProps) {
             <h4 className="text-2xl font-medium">{expenseData.title}</h4>
             <h4 className="font-extrabold text-3xl">₹{expenseData.amount}</h4>
             <div className="flex gap-8 items-center justify-center p-4 self-end">
-                <div
+                <button
+                    type="button"
                     onClick={onEdit}
-                    // className="text-blue-500 hover:text-blue-700"
-                    className="cursor-pointer"
+                    className="icon-button"
+                    aria-label={`Edit ${expenseData.title}`}
                 >
                     <Edit style={{ fontSize: "3.2rem" }} />
-                </div>
-                <div
+                </button>
+                <button
+                    type="button"
                     onClick={onDelete}
-                    // className="text-red-500 hover:text-red-700"
-                    className="cursor-pointer"
+                    className="icon-button"
+                    aria-label={`Delete ${expenseData.title}`}
                 >
                     <Delete style={{ fontSize: "3.2rem" }} />
-                </div>
+                </button>
             </div>
         </div>
     );
