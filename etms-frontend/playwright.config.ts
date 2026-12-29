@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 // Runs the real frontend and backend against a separate SQLite database, on
 // their own ports, so tests never touch development data.
-const python = process.env.E2E_PYTHON ?? "../env/bin/python";
+const python = ".venv/bin/python";
 const isCI = !!process.env.CI;
 
 export default defineConfig({

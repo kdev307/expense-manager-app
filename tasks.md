@@ -13,7 +13,9 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 - [x] Manage Friends route (placeholder page only)
 - [x] README with features, screenshots, setup and API
 - [x] Setup script, and a script that starts both servers
-- [x] Pinned `requirements.txt` and `.env.example` files
+- [x] Locked dependencies and `.env.example` files
+- [x] Backend on Python 3.13 and Django 5.2 LTS, managed with uv
+- [x] PostgreSQL 17 in Docker
 - [x] API tests, and browser tests for the main flows
 - [x] Default categories are created by a migration
 
@@ -73,7 +75,7 @@ Proposed direction. Confirm the choices before starting.
 
 - [ ] Generate API docs with drf-spectacular
 - [ ] Add tests: pytest for the API, Vitest for components and Playwright for main flows (only registration and login have API tests today)
-- [ ] Add Docker Compose for the app and PostgreSQL
+- [ ] Run the app itself in Docker (PostgreSQL already does)
 - [ ] Add GitHub Actions for lint, type check, tests and build
 - [ ] Store tokens in httpOnly cookies instead of `localStorage`
 - [ ] Deploy, with production settings

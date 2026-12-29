@@ -44,12 +44,12 @@ A full-stack app for tracking personal expenses, with a monthly spending summary
 | Layer | Technologies |
 | --- | --- |
 | Frontend | React 18, TypeScript, Vite, Redux + Redux Thunk, React Router, Tailwind CSS, MUI Icons, Axios |
-| Backend | Django 5.1, Django REST Framework, Simple JWT, django-cors-headers, django-environ |
-| Database | PostgreSQL |
+| Backend | Python 3.13, Django 5.2 LTS, Django REST Framework, Simple JWT, django-cors-headers, django-environ |
+| Database | PostgreSQL 17, in Docker |
 
 ## Getting started
 
-You need Python 3.10+, Node.js 20+ and a running PostgreSQL server. The scripts work on Linux and macOS, or on Windows through WSL.
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), Node.js 22.22+ and [Docker](https://docs.docker.com/get-docker/). uv installs the right Python version for you, and PostgreSQL runs in Docker. The scripts work on Linux and macOS, or on Windows through WSL.
 
 Set up the project once:
 
@@ -57,67 +57,36 @@ Set up the project once:
 ./scripts/setup.sh
 ```
 
-It installs the backend and frontend packages, asks for your PostgreSQL details, creates the `.env` files, and prepares the database with its tables and expense categories. It is safe to run again: your settings and data are kept.
+It installs all packages, creates the `.env` files with a new secret key and database password, starts PostgreSQL and prepares the database. It is safe to run again: your settings and data are kept.
 
-Then start both servers:
+Then start the app:
 
 ```bash
 ./scripts/start.sh
 ```
 
-Open `http://localhost:5173`. The API runs at `http://localhost:8000`. Press `Ctrl+C` to stop both.
+Open `http://localhost:5173`. The API runs at `http://localhost:8000`. Press `Ctrl+C` to stop both servers. PostgreSQL keeps running in the background on port 5435.
 
-### Manual setup
-
-Use these steps if you would rather not use the scripts. Create an empty PostgreSQL database first.
-
-#### Backend
+### Database commands
 
 ```bash
-python3 -m venv env
-source env/bin/activate
-cd etmsBackend
-pip install -r requirements.txt
+# Stop PostgreSQL and keep the data
+docker compose --env-file etmsBackend/.env down
+
+# Resetting the database: deletes all data, then creates it again
+docker compose --env-file etmsBackend/.env down --volumes
+./scripts/setup.sh
 ```
 
-Create `etmsBackend/.env`:
-
-```env
-DJANGO_SECRET_KEY=your-secret-key
-DJANGO_DEBUG=True
-DJANGO_DB_NAME=your_database
-DJANGO_DB_USER=your_user
-DJANGO_DB_PASSWORD=your_password
-DJANGO_DB_HOST=localhost
-DJANGO_DB_PORT=5432
-```
-
-Create the tables and default categories, then start the server:
+### Running tests
 
 ```bash
-python manage.py migrate
-python manage.py runserver
+# API tests
+cd etmsBackend && uv run manage.py test
+
+# Browser tests, which use Google Chrome and a separate SQLite database
+cd etms-frontend && npm run test:e2e
 ```
-
-The API runs at `http://localhost:8000`.
-
-#### Frontend
-
-Create `etms-frontend/.env`:
-
-```env
-VITE_API_BASE_URL=http://localhost:8000
-```
-
-Then, in a second terminal:
-
-```bash
-cd etms-frontend
-npm install
-npm run dev
-```
-
-Open `http://localhost:5173`. The backend only allows requests from this address.
 
 ## API
 
@@ -142,4 +111,5 @@ etmsBackend/       Django project
 └── users/         User model and authentication
 docs/screenshots/  README images
 scripts/           Setup and start scripts
+docker-compose.yml PostgreSQL for development
 ```

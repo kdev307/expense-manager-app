@@ -1,0 +1,16 @@
+[project]
+name = "etms-backend"
+version = "0.1.0"
+description = "Expense Management System API"
+requires-python = ">=3.13"
+dependencies = [
+    "django>=5.2,<5.3", # LTS, supported until April 2028
+    "djangorestframework>=3.18",
+    "djangorestframework-simplejwt>=5.5.1",
+    "django-cors-headers>=4.9",
+    "django-environ>=0.14",
+    "psycopg[binary]>=3.3",
+]
+
+[tool.uv]
+package = false

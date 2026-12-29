@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Starts the backend and frontend together. Press Ctrl+C to stop both.
+# Starts the database, backend and frontend. Press Ctrl+C to stop both servers.
 # If either server stops, the other one is stopped too.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKEND="$ROOT/etmsBackend"
 FRONTEND="$ROOT/etms-frontend"
-PY="$ROOT/env/bin/python"
+PY="$BACKEND/.venv/bin/python"
 BACKEND_PORT=8000
 FRONTEND_PORT=5173 # The only origin the backend's CORS settings allow
 
@@ -33,6 +33,9 @@ PYTHON
 for port in "$BACKEND_PORT" "$FRONTEND_PORT"; do
     if port_in_use "$port"; then die "port $port is already in use. Stop what is using it and try again."; fi
 done
+
+docker compose -f "$ROOT/docker-compose.yml" --env-file "$BACKEND/.env" up -d --wait \
+    || die "PostgreSQL did not start. Check that Docker is running."
 
 backend_pid=""
 frontend_pid=""
