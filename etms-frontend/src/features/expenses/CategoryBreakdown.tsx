@@ -9,13 +9,17 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { formatAmount, formatShare } from "./format";
-import type { CategoryTotal } from "./summary";
 
 // Loaded separately, because the chart library is large
 const CategoryPie = lazy(() => import("./CategoryPie"));
 
 // More shades of gray than this are hard to tell apart
 const MAX_SLICES = 8;
+
+export interface CategoryTotal {
+    category: string;
+    amount: number;
+}
 
 export interface Slice {
     name: string;

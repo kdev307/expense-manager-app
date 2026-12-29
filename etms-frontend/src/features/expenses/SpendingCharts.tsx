@@ -20,7 +20,7 @@ import {
     ChartTooltip,
     type ChartConfig,
 } from "@/components/ui/chart";
-import type { Expense } from "./expensesApi";
+import type { DayAmount } from "./expensesApi";
 import {
     formatAmount,
     formatWholeAmount,
@@ -58,7 +58,7 @@ function amountAxis(highest: number) {
 }
 
 interface ChartProps {
-    expenses: Expense[];
+    days: DayAmount[];
     until: Date; // Today, or the last day of an earlier month
     isCurrent: boolean;
 }
@@ -72,8 +72,8 @@ function SpendingCharts(props: ChartProps) {
     );
 }
 
-function RunningTotalChart({ expenses, until, isCurrent }: ChartProps) {
-    const data = runningTotals(expenses, until);
+function RunningTotalChart({ days, until, isCurrent }: ChartProps) {
+    const data = runningTotals(days, until);
     const current = data[until.getDate() - 1].current ?? 0;
     // A finished month is compared with the whole month before, which can be
     // longer, and the current one with the same number of days
@@ -190,8 +190,8 @@ function RunningTotalChart({ expenses, until, isCurrent }: ChartProps) {
     );
 }
 
-function MonthlyChart({ expenses, until, isCurrent }: ChartProps) {
-    const totals = monthlyTotals(expenses, until, 6);
+function MonthlyChart({ days, until, isCurrent }: ChartProps) {
+    const totals = monthlyTotals(days, until, 6);
     const data = totals.map(({ month, amount }, index) => ({
         amount,
         label: monthName(month, "short"),

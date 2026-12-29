@@ -1,65 +1,42 @@
-import { CircleAlert, Plus, ReceiptText } from "lucide-react";
+import { Plus } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import { useAppSelector } from "@/app/hooks";
-import EmptyState from "@/components/EmptyState";
+import LoadError from "@/components/LoadError";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 import { selectUser } from "../auth/authSlice";
-import { useGetCategoriesQuery } from "../categories/categoriesApi";
-import DeleteExpenseDialog from "./DeleteExpenseDialog";
-import ExpenseForm from "./ExpenseForm";
-import ExpenseList from "./ExpenseList";
-import { useGetExpensesQuery, type Expense } from "./expensesApi";
+import ExpenseDialogs from "./ExpenseDialogs";
+import { useGetSummaryQuery } from "./expensesApi";
 import { monthAndYear, monthName, parseDate } from "./format";
+import MonthExpenses from "./MonthExpenses";
 import MonthOverview from "./MonthOverview";
 import MonthPicker from "./MonthPicker";
-import {
-    earliestMonth,
-    inMonth,
-    lastDayToShow,
-    startOfMonth,
-    summariseMonth,
-} from "./summary";
+import { endOfMonth, startOfMonth, toMonthString } from "./summary";
+import { useExpenseDialogs } from "./useExpenseDialogs";
 
 // Loaded separately, because the chart library is large
 const SpendingCharts = lazy(() => import("./SpendingCharts"));
 
 function DashboardPage() {
     const user = useAppSelector(selectUser);
-    const expenses = useGetExpensesQuery();
-    const categories = useGetCategoriesQuery();
-    const [isFormOpen, setIsFormOpen] = useState(false);
-    const [editing, setEditing] = useState<Expense | null>(null);
-    const [deleting, setDeleting] = useState<Expense | null>(null);
+    const dialogs = useExpenseDialogs();
 
     // Null follows the current month
     const [chosenMonth, setChosenMonth] = useState<Date | null>(null);
-
     const today = new Date();
     const thisMonth = startOfMonth(today);
     const month = chosenMonth ?? thisMonth;
-    const isCurrent = month.getTime() === thisMonth.getTime();
-    const until = lastDayToShow(month, today);
+
+    const { data, currentData, isError, isFetching, refetch } =
+        useGetSummaryQuery(toMonthString(month));
+
+    // While another month loads, the last one stays on screen
+    const shownMonth = data ? parseDate(`${data.month}-01`) : month;
+    const isCurrent = shownMonth.getTime() === thisMonth.getTime();
 
     const showMonth = (month: Date) =>
-        setChosenMonth(
-            month.getTime() === thisMonth.getTime() ? null : month
-        );
-    const openForm = (expense: Expense | null) => {
-        setEditing(expense);
-        setIsFormOpen(true);
-    };
-    const newestFirst = inMonth(expenses.data ?? [], month).sort(
-        (a, b) => b.date.localeCompare(a.date) || b.id - a.id
-    );
+        setChosenMonth(month.getTime() === thisMonth.getTime() ? null : month);
 
     return (
         <div className="grid gap-6">
@@ -70,90 +47,66 @@ function DashboardPage() {
                     </h1>
                     <p className="text-sm text-muted-foreground">
                         Hello {user?.name.split(" ")[0]}, here is your spending
-                        for{" "}
-                        {monthAndYear(month)}.
+                        for {monthAndYear(month)}.
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     <MonthPicker
                         month={month}
                         earliest={
-                            earliestMonth(expenses.data ?? []) ?? thisMonth
+                            data?.earliest_date
+                                ? startOfMonth(parseDate(data.earliest_date))
+                                : thisMonth
                         }
                         latest={thisMonth}
                         onChange={showMonth}
                     />
-                    <Button onClick={() => openForm(null)}>
+                    <Button onClick={() => dialogs.openForm(null)}>
                         <Plus />
                         Add expense
                     </Button>
                 </div>
             </div>
 
-            {expenses.data ? (
-                <>
+            {isError && !currentData ? (
+                <LoadError
+                    title="Could not load your expenses"
+                    isRetrying={isFetching}
+                    onRetry={refetch}
+                />
+            ) : data ? (
+                <div
+                    className={cn(
+                        "grid gap-6 transition-opacity",
+                        !currentData && "opacity-60"
+                    )}
+                >
                     <MonthOverview
-                        key={`overview-${month.getTime()}`}
-                        summary={summariseMonth(expenses.data, until)}
+                        key={data.month}
+                        summary={data}
                         period={
-                            isCurrent ? "this month" : `in ${monthName(month)}`
+                            isCurrent
+                                ? "this month"
+                                : `in ${monthName(shownMonth)}`
                         }
                     />
-                    {expenses.data.length > 0 && (
+                    {data.earliest_date && (
                         <Suspense fallback={<Skeleton className="h-80" />}>
                             <SpendingCharts
-                                expenses={expenses.data}
-                                until={until}
+                                days={data.days}
+                                until={
+                                    isCurrent ? today : endOfMonth(shownMonth)
+                                }
                                 isCurrent={isCurrent}
                             />
                         </Suspense>
                     )}
-                    <Card className="gap-0 pb-0">
-                        <CardHeader className="border-b">
-                            <CardTitle>
-                                Expenses in {monthAndYear(month)}
-                            </CardTitle>
-                        </CardHeader>
-                        {newestFirst.length > 0 ? (
-                            <ExpenseList
-                                key={month.getTime()}
-                                expenses={newestFirst}
-                                onEdit={openForm}
-                                onDelete={setDeleting}
-                            />
-                        ) : (
-                            <EmptyState
-                                Icon={ReceiptText}
-                                title={
-                                    expenses.data.length > 0
-                                        ? `No expenses in ${monthAndYear(month)}`
-                                        : "No expenses yet"
-                                }
-                                description={
-                                    expenses.data.length > 0
-                                        ? "Choose another month to see its expenses."
-                                        : "Add your first expense to see where your money goes."
-                                }
-                            />
-                        )}
-                    </Card>
-                </>
-            ) : expenses.isError ? (
-                <Card>
-                    <EmptyState
-                        Icon={CircleAlert}
-                        title="Could not load your expenses"
-                        description="Check your connection and try again."
-                    >
-                        <Button
-                            variant="outline"
-                            disabled={expenses.isFetching}
-                            onClick={() => expenses.refetch()}
-                        >
-                            Try again
-                        </Button>
-                    </EmptyState>
-                </Card>
+                    <MonthExpenses
+                        month={shownMonth}
+                        hasAnyExpenses={data.earliest_date !== null}
+                        dialogs={dialogs}
+                    />
+                </div>
             ) : (
                 <div className="grid gap-4" role="status" aria-label="Loading">
                     <Skeleton className="h-24" />
@@ -161,45 +114,11 @@ function DashboardPage() {
                 </div>
             )}
 
-            <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>
-                            {editing ? "Edit expense" : "Add expense"}
-                        </DialogTitle>
-                    </DialogHeader>
-                    {categories.data ? (
-                        <ExpenseForm
-                            expense={editing}
-                            categories={categories.data}
-                            onSaved={(date) => {
-                                setIsFormOpen(false);
-                                // Its month may not be the one on screen
-                                showMonth(startOfMonth(parseDate(date)));
-                            }}
-                        />
-                    ) : categories.isError ? (
-                        <div className="grid gap-3">
-                            <p>Could not load the categories.</p>
-                            <Button
-                                variant="outline"
-                                disabled={categories.isFetching}
-                                onClick={() => categories.refetch()}
-                            >
-                                Try again
-                            </Button>
-                        </div>
-                    ) : (
-                        <Spinner className="mx-auto my-8" />
-                    )}
-                </DialogContent>
-            </Dialog>
-            {deleting && (
-                <DeleteExpenseDialog
-                    expense={deleting}
-                    onClose={() => setDeleting(null)}
-                />
-            )}
+            <ExpenseDialogs
+                state={dialogs}
+                // The month of the expense may not be the one on screen
+                onSaved={(date) => showMonth(startOfMonth(parseDate(date)))}
+            />
         </div>
     );
 }

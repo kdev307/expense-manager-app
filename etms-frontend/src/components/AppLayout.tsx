@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users } from "lucide-react";
+import { LayoutDashboard, ReceiptText, Users } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router";
 import AccountMenu from "@/features/auth/AccountMenu";
 import type { User } from "@/features/auth/session";
@@ -8,6 +8,7 @@ import ThemeToggle from "./ThemeToggle";
 
 const links = [
     { to: "/", label: "Dashboard", Icon: LayoutDashboard },
+    { to: "/expenses", label: "Expenses", Icon: ReceiptText },
     { to: "/manage-friends", label: "Friends", Icon: Users },
 ];
 
@@ -27,13 +28,13 @@ function AppLayout({ user }: { user: User }) {
                                 end
                                 className={({ isActive }) =>
                                     cn(
-                                        "flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground",
+                                        "flex items-center gap-2 rounded-md px-2 py-1.5 sm:px-3 text-sm font-medium text-muted-foreground hover:text-foreground",
                                         isActive &&
                                             "bg-accent text-accent-foreground hover:text-accent-foreground"
                                     )
                                 }
                             >
-                                <Icon className="size-4" />
+                                <Icon className="size-4 max-sm:hidden" />
                                 {label}
                             </NavLink>
                         ))}

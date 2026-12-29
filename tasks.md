@@ -27,6 +27,8 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 - [x] Black, white and gray theme
 - [x] Charts for this month against last month, and for the last 6 months
 - [x] Pie chart of spending by category
+- [x] Search, filter and sort expenses, with pagination
+- [x] API docs with drf-spectacular
 - [x] Expenses can be given any past date
 - [x] Month and year picker for looking back at earlier spending
 - [x] Automatic login during development
@@ -50,11 +52,12 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 - [x] CORS settings cleaned up
 - [x] Sessions refresh automatically instead of ending after 60 minutes
 - [x] Expenses added before 5:30 am in India no longer get the previous day's date
+- [x] Signing up works with emails over 150 characters
 - [x] The Logout button can be reached on short screens
 
 ## Bugs
 
-- [ ] **Very long emails fail at sign-up.** Emails over 150 characters pass validation but do not fit in the username.
+None known.
 
 ## To do
 
@@ -62,13 +65,12 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 
 - [ ] Build the Manage Friends page and its API
 - [ ] Build the Get Premium flow and decide what premium includes
-- [ ] Search, filter and sort expenses, with pagination
+- [ ] Email a monthly expense report
 
 ### Professional revamp
 
 **Backend and tooling**
 
-- [ ] Generate API docs with drf-spectacular
 - [ ] Add frontend unit tests with Vitest (API and browser tests already exist)
 - [ ] Load pages on demand to make the first download smaller
 - [ ] Run the app itself in Docker (PostgreSQL already does)
@@ -79,5 +81,5 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 ### Suggested order
 
 1. Add GitHub Actions, so every push is checked.
-2. Add search.
-3. Decide how Friends and Premium should work, then build them.
+2. Decide what Premium includes, then build it with the monthly report.
+3. Decide how Friends should work, then build it.

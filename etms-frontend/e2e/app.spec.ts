@@ -158,6 +158,13 @@ test.describe("expenses", () => {
             () => document.documentElement.scrollWidth - window.innerWidth
         );
         expect(overflow).toBeLessThanOrEqual(0);
+        await page.goto("/expenses");
+        await expect(page.getByText("1 expense,")).toBeVisible();
+        expect(
+            await page.evaluate(
+                () => document.documentElement.scrollWidth - window.innerWidth
+            )
+        ).toBeLessThanOrEqual(0);
     });
 
     test("users do not see each other's expenses", async ({ page }) => {
@@ -234,15 +241,99 @@ test("charts follow the expenses", async ({ page }) => {
     await expect(trends.locator(".recharts-bar-rectangle path")).toHaveCount(1);
 });
 
-test("long lists are shown in parts", async ({ page }) => {
-    await startLoggedIn(page);
-    for (let i = 1; i <= 11; i++) {
-        await addExpense(page, `Item ${i} of 11`, "10", "Food");
+// Faster than the form when a test needs many expenses
+async function addManyExpenses(
+    page: Page,
+    expenses: { title: string; amount: number; date?: string }[]
+) {
+    const { access } = await page.evaluate(() =>
+        JSON.parse(localStorage.getItem("session")!)
+    );
+    for (const data of expenses) {
+        const response = await page.request.post(
+            "http://localhost:8001/api/expenses/",
+            { data: { category: null, ...data }, headers: { Authorization: `Bearer ${access}` } }
+        );
+        expect(response.ok()).toBe(true);
     }
-    const first = page.getByRole("button", { name: "Edit Item 1 of 11" });
-    await expect(first).toHaveCount(0);
-    await page.getByRole("button", { name: "Show more (1 left)" }).click();
-    await expect(first).toBeVisible();
+    await page.reload();
+}
+
+test.describe("finding expenses", () => {
+    const rows = (page: Page) =>
+        page.getByRole("list", { name: "Expenses" }).getByRole("listitem");
+
+    test("pages follow the dashboard's link and deletions", async ({ page }) => {
+        await startLoggedIn(page);
+        await addManyExpenses(
+            page,
+            Array.from({ length: 21 }, (_, i) => ({
+                title: `Item ${i + 1}`,
+                amount: 10,
+            }))
+        );
+        await expect(rows(page)).toHaveCount(5);
+        await page.getByRole("link", { name: "View all 21" }).click();
+        await expect(
+            page.getByText("21 expenses, ₹210.00 in total")
+        ).toBeVisible();
+        await expect(rows(page)).toHaveCount(20);
+        await page.getByRole("button", { name: "Next" }).click();
+        await expect(page.getByText("Page 2 of 2")).toBeVisible();
+        await expect(rows(page)).toHaveCount(1);
+
+        // The last page is gone once its only expense is
+        await page.getByRole("button", { name: "Delete Item 1" }).click();
+        await page.getByRole("button", { name: "Delete", exact: true }).click();
+        await expect(rows(page)).toHaveCount(20);
+        await expect(page.getByRole("navigation", { name: "Pages" })).toHaveCount(0);
+    });
+
+    test("search, filters and sorting", async ({ page }) => {
+        await startLoggedIn(page);
+        await addManyExpenses(page, [
+            { title: "Team lunch", amount: 300, date: "2026-03-10" },
+            { title: "Lunch box", amount: 100, date: "2026-02-05" },
+            { title: "Power", amount: 900, date: "2026-03-01" },
+        ]);
+        await addExpense(page, "Bus", "50", "Transport");
+        await page.getByRole("link", { name: "Expenses", exact: true }).click();
+        await expect(rows(page)).toHaveCount(4);
+
+        await page.getByLabel("Search").pressSequentially("lunch", { delay: 40 });
+        await expect(rows(page)).toHaveCount(2);
+        await expect(page).toHaveURL(/search=lunch$/);
+        await page.getByLabel("Sort by").selectOption("Highest amount");
+        await expect(rows(page).first()).toContainText("Team lunch");
+        await page.getByLabel("Sort by").selectOption("Lowest amount");
+        await expect(rows(page).first()).toContainText("Lunch box");
+        await page.getByLabel("From", { exact: true }).fill("2026-03-01");
+        await expect(rows(page)).toHaveCount(1);
+
+        // The view survives logging in again
+        const url = page.url();
+        const session = await page.evaluate(() =>
+            localStorage.getItem("session")
+        );
+        const email = JSON.parse(session!).user.email;
+        await page.evaluate(() => localStorage.removeItem("session"));
+        await page.reload();
+        await logIn(page, email);
+        await expect(page).toHaveURL(url);
+
+        // And a reload
+        await page.reload();
+        await expect(page.getByLabel("Search")).toHaveValue("lunch");
+        await expect(rows(page)).toHaveCount(1);
+
+        await page.getByRole("button", { name: "Clear" }).click();
+        await expect(page.getByLabel("Search")).toHaveValue("");
+        await expect(rows(page)).toHaveCount(4);
+        await page.getByLabel("Category").selectOption("Transport");
+        await expect(rows(page)).toHaveCount(1);
+        await page.getByLabel("Search").fill("nothing like this");
+        await expect(page.getByText("No matching expenses")).toBeVisible();
+    });
 });
 
 test.describe("Google sign-in", () => {
