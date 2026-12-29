@@ -13,6 +13,8 @@ dependencies = [
     "django-unfold>=0.113.0",
     "google-auth>=2.63.7",
     "requests>=2.34.2",
+    "django-filter>=26.2",
+    "drf-spectacular[sidecar]>=0.30.0",
 ]
 
 [tool.uv]

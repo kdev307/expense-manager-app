@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.auth.models import update_last_login
-from rest_framework import generics
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import generics, serializers
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -17,6 +18,7 @@ from .serializers import (
     ProfileSerializer,
     RefreshSerializer,
     RegisterUserSerializer,
+    SessionSerializer,
     UserSerializer,
 )
 
@@ -41,6 +43,7 @@ class UserProfileView(generics.RetrieveUpdateAPIView):
 class ChangePasswordView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=ChangePasswordSerializer, responses=SessionSerializer)
     def post(self, request):
         serializer = ChangePasswordSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
@@ -56,6 +59,7 @@ class RegisterUserView(generics.CreateAPIView):
     serializer_class = RegisterUserSerializer
 
 
+@extend_schema(responses=SessionSerializer)
 class LoginUserView(TokenObtainPairView):
     serializer_class = LoginSerializer
 
@@ -68,10 +72,14 @@ class GoogleLoginView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
 
+    @extend_schema(responses=inline_serializer('GoogleConfig', {
+        'client_id': serializers.CharField(allow_null=True),
+    }))
     def get(self, request):
         """Tells the frontend whether Google sign-in is set up."""
         return Response({'client_id': settings.GOOGLE_CLIENT_ID or None})
 
+    @extend_schema(request=GoogleLoginSerializer, responses=SessionSerializer)
     def post(self, request):
         if not settings.GOOGLE_CLIENT_ID:
             raise NotFound('Google sign-in is not set up.')

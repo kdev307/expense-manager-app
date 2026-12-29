@@ -29,5 +29,8 @@ class Expense(models.Model):
     )
     date = models.DateField(default=timezone.localdate)
 
+    class Meta:
+        indexes = [models.Index(fields=['user', '-date', '-id'], name='expense_user_newest')]
+
     def __str__(self):
         return f"{self.user.username} - {self.amount}"

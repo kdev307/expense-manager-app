@@ -9,6 +9,24 @@ class CategorySerializer(serializers.ModelSerializer):
         model = Category
         fields = '__all__'
 
+class CategoryTotalSerializer(serializers.Serializer):
+    category = serializers.CharField(allow_null=True)
+    amount = serializers.DecimalField(max_digits=20, decimal_places=2)
+
+
+class DayTotalSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    amount = serializers.DecimalField(max_digits=20, decimal_places=2)
+
+
+class SummarySerializer(serializers.Serializer):
+    month = serializers.CharField(help_text="YYYY-MM")
+    earliest_date = serializers.DateField(allow_null=True, help_text="Date of the oldest expense of all")
+    count = serializers.IntegerField(help_text="Expenses in the month")
+    categories = CategoryTotalSerializer(many=True, help_text="Totals for the month, highest first")
+    days = DayTotalSerializer(many=True, help_text="Daily totals for the month and the 5 before it")
+
+
 class ExpenseSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source="category.name", read_only=True)
     user = serializers.HiddenField(default=serializers.CurrentUserDefault()) 

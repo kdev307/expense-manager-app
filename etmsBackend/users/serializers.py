@@ -8,6 +8,13 @@ from rest_framework_simplejwt.settings import api_settings
 from rest_framework_simplejwt.utils import get_md5_hash_password
 from .models import User
 
+def check_email_is_free(email, others):
+    # The email becomes the username, so it must not be in use as either
+    if others.filter(Q(email__iexact=email) | Q(username__iexact=email)).exists():
+        raise serializers.ValidationError('An account with this email already exists.')
+    return email
+
+
 class UserSerializer(serializers.ModelSerializer):
     name = serializers.SerializerMethodField(read_only=True)
 
@@ -15,15 +22,13 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = ['id', 'username', 'email', 'name', 'role']
 
-    def get_name(self, obj):
+    def get_name(self, obj) -> str:
         return obj.get_full_name() or obj.email.split('@')[0]
 
 
 class ProfileSerializer(UserSerializer):
     """The user's own details. Only the name and email can be changed."""
 
-    # The email is also the username, which allows 150 characters
-    email = serializers.EmailField(max_length=150)
     current_password = serializers.CharField(write_only=True, required=False, trim_whitespace=False)
     has_password = serializers.BooleanField(source='has_usable_password', read_only=True)
     uses_google = serializers.SerializerMethodField()
@@ -39,14 +44,11 @@ class ProfileSerializer(UserSerializer):
             'last_name': {'required': True, 'allow_blank': False},
         }
 
-    def get_uses_google(self, user):
+    def get_uses_google(self, user) -> bool:
         return bool(user.google_id)
 
     def validate_email(self, email):
-        others = User.objects.exclude(pk=self.instance.pk)
-        if others.filter(Q(email__iexact=email) | Q(username__iexact=email)).exists():
-            raise serializers.ValidationError('An account with this email already exists.')
-        return email
+        return check_email_is_free(email, User.objects.exclude(pk=self.instance.pk))
 
     def validate(self, attrs):
         password = attrs.pop('current_password', '')
@@ -82,6 +84,9 @@ class RegisterUserSerializer(serializers.ModelSerializer):
         fields = ['id', 'first_name', 'last_name', 'email', 'password']
         extra_kwargs = {"password": {"write_only": True}}
 
+    def validate_email(self, email):
+        return check_email_is_free(email, User.objects.all())
+
     def validate(self, attrs):
         # The user is passed so passwords similar to the name or email are rejected
         user = User(**{key: value for key, value in attrs.items() if key != 'password'})
@@ -115,6 +120,14 @@ class LoginSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
         return {**super().validate(attrs), 'user': UserSerializer(self.user).data}
+
+
+class SessionSerializer(serializers.Serializer):
+    """What logging in returns. Only used to describe it in the API docs."""
+
+    access = serializers.CharField()
+    refresh = serializers.CharField()
+    user = UserSerializer()
 
 
 class RefreshSerializer(TokenRefreshSerializer):

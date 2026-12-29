@@ -5,6 +5,13 @@ from django.db import models
 
 class User(AbstractUser):
     ROLE_CHOICES = (('admin','Admin'), ('normal', 'Normal'), ('premium', 'Premium'))
+    # The email is used as the username, so it must be able to hold one
+    username = models.CharField(
+        max_length=254,
+        unique=True,
+        validators=[AbstractUser.username_validator],
+        error_messages={'unique': 'A user with that username already exists.'},
+    )
     email = models.EmailField(
         'email address',
         unique=True,

@@ -43,6 +43,21 @@ class RegisterTests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.data["email"], ["An account with this email already exists."])
 
+    def test_long_emails_work_and_too_long_ones_are_explained(self):
+        for length, status in [(60, 201), (63, 400)]:
+            email = f"{'a' * 60}@{'b' * 63}.{'c' * 63}.{'d' * length}.com"
+            with self.subTest(length=len(email)):
+                response = self.client.post("/users/register/", {
+                    "first_name": "Jo", "last_name": "Doe", "email": email, "password": PASSWORD,
+                })
+                self.assertEqual(response.status_code, status)
+        login = self.client.post("/users/login/", {"username": User.objects.get().email, "password": PASSWORD})
+        self.assertEqual(login.status_code, 200)
+
+    def test_email_used_as_another_username_is_rejected(self):
+        User.objects.create_user(username="jonathan@example.com", email="old@example.com")
+        self.assertIn("email", self.register(PASSWORD).data)
+
     def test_email_is_required(self):
         response = self.client.post("/users/register/", {"first_name": "Jo", "password": PASSWORD})
         self.assertEqual(response.status_code, 400)
@@ -108,7 +123,6 @@ class EditProfileTests(APITestCase):
         User.objects.create_user(username="sam@example.com", email="sam@example.com")
         response = self.edit(email="Sam@example.com", current_password=PASSWORD)
         self.assertEqual(response.data["email"], ["An account with this email already exists."])
-        self.assertEqual(self.edit(email=f"{'a' * 60}@{'b' * 60}.{'c' * 40}.com", current_password=PASSWORD).status_code, 400)
 
     def test_password_change_logs_out_other_devices_only(self):
         response = self.client.post("/users/password/", {"current_password": PASSWORD, "new_password": "Other-pass-1357"})
