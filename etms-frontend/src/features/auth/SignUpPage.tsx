@@ -1,19 +1,18 @@
 import { useState } from "react";
-import { useAppDispatch, useAppSelector } from "../hooks";
 import { Link, useNavigate } from "react-router";
-import { signupUser } from "../actions/authActions";
-import Buttons from "../components/atoms/Buttons";
-import Inputs from "../components/atoms/Inputs";
-import Labels from "../components/atoms/Labels";
+import { getErrorMessage } from "../../lib/errors";
+import { useSignUpMutation } from "./authApi";
+import Buttons from "../../components/atoms/Buttons";
+import Inputs from "../../components/atoms/Inputs";
+import Labels from "../../components/atoms/Labels";
 import { UserPlus } from "lucide-react";
-import Loader from "../components/atoms/Loader";
-import Errors from "../components/atoms/Errors";
-import Subheadings from "../components/atoms/Subheadings";
+import Loader from "../../components/atoms/Loader";
+import Errors from "../../components/atoms/Errors";
+import Subheadings from "../../components/atoms/Subheadings";
 
 const SignupForm = () => {
-    const dispatch = useAppDispatch();
     const navigate = useNavigate();
-    const { loading, error } = useAppSelector((state) => state.auth);
+    const [signUp, { isLoading, error }] = useSignUpMutation();
 
     const [firstName, setFirstName] = useState<string>("");
     const [lastName, setLastName] = useState<string>("");
@@ -31,17 +30,20 @@ const SignupForm = () => {
             return;
         }
 
-        const status = await dispatch(
-            signupUser(firstName, lastName, email, password)
-        );
-        if (status === 201) navigate("/login");
+        const { error } = await signUp({
+            first_name: firstName,
+            last_name: lastName,
+            email,
+            password,
+        });
+        if (!error) navigate("/login");
     };
 
     return (
         <div className="w-xl mx-auto my-36 p-6 bg-white shadow-lg rounded-lg">
             {/* <h2 className="text-center text-2xl font-semibold mb-4">Sign Up</h2> */}
             <Subheadings subHeading="Sign Up" />
-            {error && <Errors error={error} />}
+            {error && <Errors error={getErrorMessage(error, "Signup failed")} />}
             {passwordError && <Errors error={passwordError} />}
 
             <form
@@ -93,7 +95,7 @@ const SignupForm = () => {
                     onChange={(e) => setConfirmPassword(e.target.value)}
                 />
 
-                {loading && <Loader />}
+                {isLoading && <Loader />}
                 <Buttons
                     text="Register"
                     Icon={UserPlus}

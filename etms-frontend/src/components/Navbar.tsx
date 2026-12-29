@@ -1,11 +1,12 @@
-import { useAppSelector } from "../hooks";
+import { useAppSelector } from "../app/hooks";
+import { selectUser } from "../features/auth/authSlice";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import Subheadings from "./atoms/Subheadings";
 import SideNav from "./SideNav";
 
 function Navbar() {
-    const { userInfo } = useAppSelector((state) => state.auth);
+    const user = useAppSelector(selectUser);
     const [menuOpen, setMenuOpen] = useState(false);
 
     return (
@@ -17,8 +18,8 @@ function Navbar() {
                     Hey,
                     <Subheadings
                         subHeading={
-                            userInfo
-                                ? userInfo.user.name.split(" ")[0]
+                            user
+                                ? user.name.split(" ")[0]
                                 : "Guest"
                         }
                     />

@@ -1,23 +1,25 @@
-import { useEffect, useState } from "react";
-import AddExpenseForm from "./AddExpenseForm";
+import { useState } from "react";
+import ExpenseForm from "./ExpenseForm";
 import { Bus, CalendarDays, CircleQuestionMark, Clapperboard, Frown, HeartPulse, Meh, Pencil, ReceiptText, ShoppingBag, Trash2, Utensils } from "lucide-react";
 import {
     formatDate,
     getCurrentMonth,
     getMonthlySpending,
-} from "../utils/expense";
-import { useAppDispatch, useAppSelector } from "../hooks";
+} from "./summary";
+import { useAppSelector } from "../../app/hooks";
+import { selectUser } from "../auth/authSlice";
 import {
-    createExpense,
-    deleteExpense,
-    listExpenses,
-    updateExpense,
-} from "../actions/expenseActions";
-import Loader from "./atoms/Loader";
-import Subheadings from "./atoms/Subheadings";
-import Errors from "./atoms/Errors";
+    useAddExpenseMutation,
+    useDeleteExpenseMutation,
+    useGetExpensesQuery,
+    useUpdateExpenseMutation,
+    type Expense,
+    type ExpenseInput,
+} from "./expensesApi";
+import Loader from "../../components/atoms/Loader";
+import Subheadings from "../../components/atoms/Subheadings";
+import Errors from "../../components/atoms/Errors";
 
-import type { Expense, ExpenseInput } from "../types";
 
 const categoryIcons: { [key: string]: React.ReactNode } = {
     Food: <Utensils size={36} />,
@@ -29,18 +31,21 @@ const categoryIcons: { [key: string]: React.ReactNode } = {
     Event: <CalendarDays size={36} />,
 };
 
-function Dashboard() {
-    const dispatch = useAppDispatch();
-    const { userInfo } = useAppSelector((state) => state.auth);
-    const { expenses, loading, error } = useAppSelector((state) => state.expenses);
+function DashboardPage() {
+    const user = useAppSelector(selectUser);
+    const { data: expenses = [], isLoading, error } = useGetExpensesQuery();
+    const [addExpense, addResult] = useAddExpenseMutation();
+    const [updateExpense, updateResult] = useUpdateExpenseMutation();
+    const [deleteExpense, deleteResult] = useDeleteExpenseMutation();
+    const errorMessage =
+        (error && "Failed to fetch expenses") ||
+        (addResult.error && "Failed to create expense") ||
+        (updateResult.error && "Failed to update expense") ||
+        (deleteResult.error && "Failed to delete expense");
 
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
     const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
     const { total, categoryList } = getMonthlySpending(expenses);
-
-    useEffect(() => {
-        dispatch(listExpenses());
-    }, [dispatch]);
 
     const toggleExpenseForm = (): void => {
         setIsModalOpen((prev) => !prev);
@@ -49,28 +54,15 @@ function Dashboard() {
 
     const handleAddOrUpdateExpense = (expense: ExpenseInput) => {
         if (editingExpense) {
-            dispatch(
-                updateExpense(
-                    editingExpense.id,
-                    expense.title,
-                    expense.category,
-                    expense.amount
-                )
-            );
+            updateExpense({ id: editingExpense.id, ...expense });
         } else {
-            dispatch(
-                createExpense(
-                    expense.title,
-                    expense.category,
-                    expense.amount
-                )
-            );
+            addExpense(expense);
         }
         toggleExpenseForm();
     };
 
     const handleDeleteExpense = (id: number) => {
-        dispatch(deleteExpense(id));
+        deleteExpense(id);
     };
 
     const handleEditExpense = (expense: Expense) => {
@@ -135,7 +127,7 @@ function Dashboard() {
                 </button>
 
                 {isModalOpen && (
-                    <AddExpenseForm
+                    <ExpenseForm
                         toggleExpenseForm={toggleExpenseForm}
                         onSubmit={handleAddOrUpdateExpense}
                         editingExpense={editingExpense}
@@ -144,11 +136,11 @@ function Dashboard() {
 
                 <Subheadings
                     subHeading={`${
-                        userInfo?.user.name.split(" ")[0]
+                        user?.name.split(" ")[0]
                     }'s Expenses`}
                 />
-                {loading && <Loader />}
-                {error && <Errors error={error} />}
+                {isLoading && <Loader />}
+                {errorMessage && <Errors error={errorMessage} />}
 
                 <ul
                     className={`mt-4 p-12 ${
@@ -225,4 +217,4 @@ function ExpenseCard({ expenseData, onEdit, onDelete }: ExpenseCardProps) {
     );
 }
 
-export default Dashboard;
+export default DashboardPage;

@@ -1,39 +1,40 @@
 import { useState, useEffect } from "react";
-import { useAppDispatch, useAppSelector } from "../hooks";
+import { useAppSelector } from "../../app/hooks";
 import { Link, useNavigate } from "react-router";
-import { loginUser } from "../actions/authActions";
-import Buttons from "../components/atoms/Buttons";
-import Inputs from "../components/atoms/Inputs";
-import Labels from "../components/atoms/Labels";
+import { useLogInMutation } from "./authApi";
+import { selectUser } from "./authSlice";
+import Buttons from "../../components/atoms/Buttons";
+import Inputs from "../../components/atoms/Inputs";
+import Labels from "../../components/atoms/Labels";
 import { LogIn } from "lucide-react";
-import Loader from "../components/atoms/Loader";
-import Subheadings from "../components/atoms/Subheadings";
-import Errors from "../components/atoms/Errors";
+import Loader from "../../components/atoms/Loader";
+import Subheadings from "../../components/atoms/Subheadings";
+import Errors from "../../components/atoms/Errors";
 
 function LoginForm() {
-    const dispatch = useAppDispatch();
     const navigate = useNavigate();
-    const { loading, error, userInfo } = useAppSelector((state) => state.auth);
+    const user = useAppSelector(selectUser);
+    const [logIn, { isLoading, error }] = useLogInMutation();
 
     const [email, setEmail] = useState<string>("");
     const [password, setPassword] = useState<string>("");
 
     useEffect(() => {
-        if (userInfo) {
+        if (user) {
             navigate("/");
         }
-    }, [userInfo, navigate]);
+    }, [user, navigate]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        dispatch(loginUser(email, password));
+        logIn({ email, password });
     };
 
     return (
         <div className="w-xl mx-auto p-6 my-80 bg-white shadow-lg rounded-lg">
             {/* <h2 className="text-center text-2xl font-semibold mb-4">Log In</h2> */}
             <Subheadings subHeading="Log In" />
-            {error && <Errors error={error} />}
+            {error && <Errors error="Login failed" />}
 
             <form
                 onSubmit={handleSubmit}
@@ -57,7 +58,7 @@ function LoginForm() {
                     onChange={(e) => setPassword(e.target.value)}
                 />
 
-                {loading && <Loader />}
+                {isLoading && <Loader />}
                 <Buttons text="Login" Icon={LogIn} type="submit" />
             </form>
             <p className="text-2xl">

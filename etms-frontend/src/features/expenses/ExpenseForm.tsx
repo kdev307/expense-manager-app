@@ -1,35 +1,29 @@
 import { Pencil, Plus, X } from "lucide-react";
-import { useEffect, useState } from "react";
-import Labels from "./atoms/Labels";
-import Inputs from "./atoms/Inputs";
-import Buttons from "./atoms/Buttons";
-import { useAppDispatch, useAppSelector } from "../hooks";
-import { listCategories } from "../actions/categoriesActions";
-import Dropdown from "./atoms/Dropdown";
+import { useState } from "react";
+import Labels from "../../components/atoms/Labels";
+import Inputs from "../../components/atoms/Inputs";
+import Buttons from "../../components/atoms/Buttons";
+import { useGetCategoriesQuery } from "../categories/categoriesApi";
+import Dropdown from "../../components/atoms/Dropdown";
 
-import type { Expense, ExpenseInput } from "../types";
+import type { Expense, ExpenseInput } from "./expensesApi";
 
-interface AddExpenseFormProps {
+interface ExpenseFormProps {
     toggleExpenseForm: () => void;
     onSubmit: (expense: ExpenseInput) => void;
     editingExpense?: Expense | null;
 }
 
-function AddExpenseForm({
+function ExpenseForm({
     toggleExpenseForm,
     onSubmit,
     editingExpense,
-}: AddExpenseFormProps) {
-    const dispatch = useAppDispatch();
-    const { categories } = useAppSelector((state) => state.categories);
+}: ExpenseFormProps) {
+    const { data: categories = [] } = useGetCategoriesQuery();
 
     const [title, setTitle] = useState(editingExpense?.title ?? "");
     const [category, setCategory] = useState(editingExpense?.category ?? 1);
     const [amount, setAmount] = useState(Number(editingExpense?.amount ?? 0));
-
-    useEffect(() => {
-        dispatch(listCategories());
-    }, [dispatch]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -109,4 +103,4 @@ function AddExpenseForm({
     );
 }
 
-export default AddExpenseForm;
+export default ExpenseForm;

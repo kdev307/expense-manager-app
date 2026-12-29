@@ -1,4 +1,4 @@
-import type { Expense } from "../types";
+import type { Expense } from "./expensesApi";
 
 export function formatDate(dateString: string): string {
     const options: Intl.DateTimeFormatOptions = {

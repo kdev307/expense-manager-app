@@ -16,6 +16,8 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 - [x] Locked dependencies and `.env.example` files
 - [x] Backend on Python 3.13 and Django 5.2 LTS, managed with uv
 - [x] PostgreSQL 17 in Docker
+- [x] Frontend on React 19, Vite 8, TypeScript 6 and React Router 8, with no known vulnerabilities
+- [x] Redux Toolkit and RTK Query, organised by feature
 - [x] API tests, and browser tests for the main flows
 - [x] Default categories are created by a migration
 
@@ -33,12 +35,12 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 - [x] `GET /users/profile/` works
 - [x] Amounts must be greater than zero
 - [x] CORS settings cleaned up
+- [x] Sessions refresh automatically instead of ending after 60 minutes
+- [x] The Logout button can be reached on short screens
 
 ## Bugs
 
-### Medium
-
-- [ ] **Sessions end after 60 minutes.** The frontend never uses the refresh token.
+No known bugs.
 
 ## To do
 
@@ -66,10 +68,8 @@ Proposed direction. Confirm the choices before starting.
 **Frontend stack**
 
 - [ ] Use shadcn/ui with Tailwind CSS for components
-- [ ] Use TanStack Query for API data in place of the hand-written Redux actions and reducers
 - [ ] Use React Hook Form with Zod for forms (React Hook Form and Yup are installed but unused)
 - [ ] Use Recharts for charts
-- [ ] Update dependencies (`npm audit` reports 28 vulnerabilities, 3 of them critical)
 
 **Backend and tooling**
 

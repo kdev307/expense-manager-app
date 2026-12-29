@@ -1,15 +1,16 @@
 import type { ReactNode } from "react";
 import "./App.css";
-import LoginForm from "./pages/LoginForm";
-import SignUpForm from "./pages/SignUpForm";
-import Home from "./pages/Home";
+import LoginForm from "./features/auth/LoginPage";
+import SignUpForm from "./features/auth/SignUpPage";
+import Home from "./features/expenses/HomePage";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
-import { useAppSelector } from "./hooks";
-import ManageFriends from "./pages/ManageFriends";
+import { useAppSelector } from "./app/hooks";
+import { selectUser } from "./features/auth/authSlice";
+import ManageFriends from "./features/friends/ManageFriendsPage";
 
 const PrivateRoute = ({ children }: { children: ReactNode }) => {
-    const { userInfo } = useAppSelector((state) => state.auth);
-    return userInfo ? children : <Navigate to="/login" />;
+    const user = useAppSelector(selectUser);
+    return user ? children : <Navigate to="/login" />;
 };
 
 function App() {

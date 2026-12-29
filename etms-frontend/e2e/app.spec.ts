@@ -129,3 +129,50 @@ test.describe("expenses", () => {
         await expect(page.getByText("Private gift")).toHaveCount(0);
     });
 });
+
+test.describe("sessions", () => {
+    // Replaces a token with one the server rejects, as it does expired ones
+    const breakToken = (page: Page, tokens: ("access" | "refresh")[]) =>
+        page.evaluate((names) => {
+            const session = JSON.parse(localStorage.getItem("session")!);
+            for (const name of names) {
+                const parts = session[name].split(".");
+                session[name] = `${parts[0]}.${parts[1]}.invalid`;
+            }
+            localStorage.setItem("session", JSON.stringify(session));
+        }, tokens);
+
+    test("an expired access token is refreshed unnoticed", async ({ page }) => {
+        await startLoggedIn(page);
+        await addExpense(page, "Tea", "20", "Food");
+        await breakToken(page, ["access"]);
+
+        let refreshes = 0;
+        page.on("request", (request) => {
+            if (
+                request.url().endsWith("/users/token/refresh/") &&
+                request.method() === "POST"
+            )
+                refreshes++;
+        });
+        await page.reload();
+        await expect(
+            page.getByRole("button", { name: "Edit Tea" })
+        ).toBeVisible();
+        expect(refreshes).toBe(1);
+
+        // The new token was saved, so the next visit needs no refresh
+        await page.reload();
+        await expect(
+            page.getByRole("button", { name: "Edit Tea" })
+        ).toBeVisible();
+        expect(refreshes).toBe(1);
+    });
+
+    test("a session that cannot be refreshed ends", async ({ page }) => {
+        await startLoggedIn(page);
+        await breakToken(page, ["access", "refresh"]);
+        await page.reload();
+        await expect(page).toHaveURL(/\/login$/);
+    });
+});
