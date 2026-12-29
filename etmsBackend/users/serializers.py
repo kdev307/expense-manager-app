@@ -1,3 +1,5 @@
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 from .models import User
 
@@ -23,6 +25,15 @@ class RegisterUserSerializer(serializers.ModelSerializer):
         model = User
         fields = ['id', 'first_name', 'last_name', 'email', 'password']
         extra_kwargs = {"password": {"write_only": True}}
+
+    def validate(self, attrs):
+        # The user is passed so passwords similar to the name or email are rejected
+        user = User(**{key: value for key, value in attrs.items() if key != 'password'})
+        try:
+            validate_password(attrs['password'], user=user)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError({'password': error.messages})
+        return attrs
 
     def create(self, validated_data):
         email = validated_data.get('email')

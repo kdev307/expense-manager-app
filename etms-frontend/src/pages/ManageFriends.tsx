@@ -1,8 +1,4 @@
-import React from "react";
-
-type Props = {};
-
-function ManageFriends({}: Props) {
+function ManageFriends() {
     return <div>ManageFriends</div>;
 }
 

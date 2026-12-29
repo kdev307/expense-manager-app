@@ -3,14 +3,29 @@ import {
     CATEGORY_LIST_SUCCESS,
     CATEGORY_LIST_FAIL,
 } from "../constants/categoriesConstants";
+import type { Category } from "../types";
 
-const initialState = {
+interface CategoryState {
+    categories: Category[];
+    loading: boolean;
+    error: string | null;
+}
+
+type CategoryAction =
+    | { type: typeof CATEGORY_LIST_REQUEST }
+    | { type: typeof CATEGORY_LIST_SUCCESS; payload: Category[] }
+    | { type: typeof CATEGORY_LIST_FAIL; payload: string };
+
+const initialState: CategoryState = {
     categories: [],
     loading: false,
     error: null,
 };
 
-export const categoryReducer = (state = initialState, action: any) => {
+export const categoryReducer = (
+    state = initialState,
+    action: CategoryAction
+): CategoryState => {
     switch (action.type) {
         case CATEGORY_LIST_REQUEST:
             return { ...state, loading: true, error: null };

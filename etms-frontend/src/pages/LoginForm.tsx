@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../hooks";
 import { Link, useNavigate } from "react-router-dom";
 import { loginUser } from "../actions/authActions";
 import Buttons from "../components/atoms/Buttons";
@@ -11,11 +11,9 @@ import Subheadings from "../components/atoms/Subheadings";
 import Errors from "../components/atoms/Errors";
 
 function LoginForm() {
-    const dispatch = useDispatch();
+    const dispatch = useAppDispatch();
     const navigate = useNavigate();
-    const { loading, error, userInfo } = useSelector(
-        (state: any) => state.auth
-    );
+    const { loading, error, userInfo } = useAppSelector((state) => state.auth);
 
     const [email, setEmail] = useState<string>("");
     const [password, setPassword] = useState<string>("");
@@ -28,7 +26,6 @@ function LoginForm() {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        console.log("Submitting login form:", { email, password });
         dispatch(loginUser(email, password));
     };
 

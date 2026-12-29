@@ -3,20 +3,15 @@ import { useEffect, useState } from "react";
 import Labels from "./atoms/Labels";
 import Inputs from "./atoms/Inputs";
 import Buttons from "./atoms/Buttons";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../hooks";
 import { listCategories } from "../actions/categoriesActions";
 import Dropdown from "./atoms/Dropdown";
 
-interface Expense {
-    id: number;
-    category: number;
-    amount: number;
-    title: string;
-}
+import type { Expense, ExpenseInput } from "../types";
 
 interface AddExpenseFormProps {
     toggleExpenseForm: () => void;
-    onSubmit: (expense: Expense) => void;
+    onSubmit: (expense: ExpenseInput) => void;
     editingExpense?: Expense | null;
 }
 
@@ -25,10 +20,8 @@ function AddExpenseForm({
     onSubmit,
     editingExpense,
 }: AddExpenseFormProps) {
-    const dispatch = useDispatch();
-    const { categories } = useSelector((state: any) => state.categories) || {
-        categories: [],
-    };
+    const dispatch = useAppDispatch();
+    const { categories } = useAppSelector((state) => state.categories);
 
     const [title, setTitle] = useState<string>("");
     const [category, setCategory] = useState<number>(1);
@@ -37,16 +30,15 @@ function AddExpenseForm({
     useEffect(() => {
         dispatch(listCategories());
         if (editingExpense) {
-            setTitle(editingExpense.title);
-            setCategory(editingExpense.category);
-            setAmount(editingExpense.amount);
+            setTitle(editingExpense.title ?? "");
+            setCategory(editingExpense.category ?? 1);
+            setAmount(Number(editingExpense.amount));
         }
     }, [dispatch, editingExpense]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         onSubmit({
-            id: editingExpense?.id || Date.now(),
             title,
             category,
             amount,
@@ -55,8 +47,6 @@ function AddExpenseForm({
         setTitle("");
         setCategory(1);
         setAmount(0);
-        setImmediate(() => toggleExpenseForm());
-        // toggleExpenseForm();
     };
 
     return (

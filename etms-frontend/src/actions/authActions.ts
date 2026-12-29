@@ -8,9 +8,16 @@ import {
     AUTH_SIGNUP_REQUEST,
 } from "../constants/authConstants";
 import API from "../../api";
+import type { AppThunk } from "../store";
+import { getErrorMessage } from "../utils/errors";
 
 export const signupUser =
-    (firstName: string, lastName: string, email: string, password: string) =>
+    (
+        firstName: string,
+        lastName: string,
+        email: string,
+        password: string
+    ): AppThunk<Promise<number | undefined>> =>
     async (dispatch) => {
         try {
             dispatch({ type: AUTH_SIGNUP_REQUEST });
@@ -32,16 +39,17 @@ export const signupUser =
                 dispatch({ type: AUTH_SIGNUP_SUCCESS, payload: data });
                 return status;
             }
-        } catch (error: any) {
+        } catch (error) {
             dispatch({
                 type: AUTH_SIGNUP_FAIL,
-                payload: error.response?.data?.message || "Signup failed",
+                payload: getErrorMessage(error, "Signup failed"),
             });
         }
     };
 
 export const loginUser =
-    (email: string, password: string) => async (dispatch) => {
+    (email: string, password: string): AppThunk<Promise<void>> =>
+    async (dispatch) => {
         try {
             dispatch({ type: AUTH_LOGIN_REQUEST });
 
@@ -56,15 +64,15 @@ export const loginUser =
             localStorage.setItem("userInfo", JSON.stringify(data));
 
             dispatch({ type: AUTH_LOGIN_SUCCESS, payload: data });
-        } catch (error: any) {
+        } catch (error) {
             dispatch({
                 type: AUTH_LOGIN_FAIL,
-                payload: error.response?.data?.message || "Login failed",
+                payload: getErrorMessage(error, "Login failed"),
             });
         }
     };
 
-export const logoutUser = () => (dispatch) => {
+export const logoutUser = (): AppThunk => (dispatch) => {
     localStorage.removeItem("access");
     localStorage.removeItem("refresh");
     localStorage.removeItem("userInfo");

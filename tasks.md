@@ -6,7 +6,7 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 
 - [x] Sign up and log in with JWT authentication
 - [x] Dashboard available only after logging in
-- [x] Add, edit and delete expenses (see the edit bug below)
+- [x] Add, edit and delete expenses
 - [x] Expense categories with icons
 - [x] Monthly total and per-category summary
 - [x] Side menu with profile details and logout
@@ -15,19 +15,20 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 - [x] Setup script, and a script that starts both servers
 - [x] Pinned `requirements.txt` and `.env.example` files
 
+### Fixed bugs
+
+- [x] Production build and lint pass (26 type errors and 24 lint errors)
+- [x] Editing an expense updates the screen and no longer shows a false error
+- [x] Users stay logged in after a page refresh, until the session expires
+- [x] Passwords and tokens are no longer logged in the browser or on the server
+- [x] Weak passwords are rejected, and the sign-up page says why
+- [x] Signing up goes to the login page
+- [x] No more `setImmediate` console error when saving an expense
+
 ## Bugs
-
-### High
-
-- [ ] **Production build fails.** `npm run build` stops with 26 TypeScript errors. `npm run lint` also reports 24 errors.
-- [ ] **Editing an expense shows "Failed to update expense".** The change is saved, but the old value stays on screen. `updateExpense` in `expenseActions.ts` sends no payload, and the reducer reads `action.payload.id`.
-- [ ] **Refreshing the page logs the user out.** `userInfo` is saved to `localStorage` but never read back in `authReducer.ts`.
-- [ ] **Passwords are logged.** `LoginForm.tsx` logs the password to the browser console, and `LoginUserView` prints the login request, including the password, on the server.
-- [ ] **Weak passwords are accepted.** Registration does not run Django's password validators, so a password of `1` works.
 
 ### Medium
 
-- [ ] **Signing up does not go to the login page.** `SignUpForm.tsx` checks the result of `dispatch` without awaiting it.
 - [ ] **Registering an existing email returns a 500 error** instead of a clear message.
 - [ ] **`User` model and migrations do not match.** `makemigrations` would remove the unique rule on email. Add `unique=True` to the model instead.
 - [ ] **`GET /users/profile/` returns a 500 error.** The view defines `get_user` instead of `get_object`, and the serializer lists a `token` field that the model does not have.
@@ -36,7 +37,6 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 
 ### Low
 
-- [ ] `setImmediate is not defined` error in the console when the expense form is submitted (`AddExpenseForm.tsx`).
 - [ ] `CORS_ALLOW_ALL_ORIGIN` in `settings.py` is misspelled, so it does nothing. Remove it and keep the allowed origins list.
 
 ## To do
@@ -64,7 +64,6 @@ Proposed direction. Confirm the choices before starting.
 
 **Frontend stack**
 
-- [ ] Fix the type errors and turn on strict TypeScript
 - [ ] Use shadcn/ui with Tailwind CSS for components
 - [ ] Use TanStack Query for API data in place of the hand-written Redux actions and reducers
 - [ ] Use React Hook Form with Zod for forms (React Hook Form and Yup are installed but unused)
@@ -74,7 +73,7 @@ Proposed direction. Confirm the choices before starting.
 **Backend and tooling**
 
 - [ ] Generate API docs with drf-spectacular
-- [ ] Add tests: pytest for the API, Vitest for components and Playwright for main flows (there are none today)
+- [ ] Add tests: pytest for the API, Vitest for components and Playwright for main flows (only registration and login have API tests today)
 - [ ] Add Docker Compose for the app and PostgreSQL
 - [ ] Add GitHub Actions for lint, type check, tests and build
 - [ ] Store tokens in httpOnly cookies instead of `localStorage`
@@ -82,7 +81,7 @@ Proposed direction. Confirm the choices before starting.
 
 ### Suggested order
 
-1. Fix the high-priority bugs and get the build passing.
+1. Fix the remaining bugs.
 2. Add tests and CI, so the revamp is safe to make.
 3. Move to the new frontend stack, one page at a time, with the new design.
 4. Build the new features.

@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useState } from "react";
+import { useAppDispatch, useAppSelector } from "../hooks";
 import { Link, useNavigate } from "react-router-dom";
 import { signupUser } from "../actions/authActions";
 import Buttons from "../components/atoms/Buttons";
@@ -11,11 +11,9 @@ import Errors from "../components/atoms/Errors";
 import Subheadings from "../components/atoms/Subheadings";
 
 const SignupForm = () => {
-    const dispatch = useDispatch();
+    const dispatch = useAppDispatch();
     const navigate = useNavigate();
-    const { loading, error, userInfo } = useSelector(
-        (state: any) => state.auth
-    );
+    const { loading, error } = useAppSelector((state) => state.auth);
 
     const [firstName, setFirstName] = useState<string>("");
     const [lastName, setLastName] = useState<string>("");
@@ -24,7 +22,7 @@ const SignupForm = () => {
     const [confirmPassword, setConfirmPassword] = useState<string>("");
     const [passwordError, setPasswordError] = useState<string>("");
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setPasswordError("");
 
@@ -33,10 +31,10 @@ const SignupForm = () => {
             return;
         }
 
-        const status = dispatch(
+        const status = await dispatch(
             signupUser(firstName, lastName, email, password)
         );
-        if (Number(status) === 201) navigate("/login");
+        if (status === 201) navigate("/login");
     };
 
     return (

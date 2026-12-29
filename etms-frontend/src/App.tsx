@@ -3,11 +3,11 @@ import LoginForm from "./pages/LoginForm";
 import SignUpForm from "./pages/SignUpForm";
 import Home from "./pages/Home";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useAppSelector } from "./hooks";
 import ManageFriends from "./pages/ManageFriends";
 
 const PrivateRoute = ({ children }: { children: JSX.Element }) => {
-    const { userInfo } = useSelector((state: any) => state.auth);
+    const { userInfo } = useAppSelector((state) => state.auth);
     return userInfo ? children : <Navigate to="/login" />;
 };
 

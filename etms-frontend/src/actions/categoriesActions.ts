@@ -5,8 +5,10 @@ import {
     CATEGORY_LIST_FAIL,
 } from "../constants/categoriesConstants";
 import { getAuthHeaders } from "../../api";
+import type { AppThunk } from "../store";
+import { getErrorMessage } from "../utils/errors";
 
-export const listCategories = () => async (dispatch) => {
+export const listCategories = (): AppThunk<Promise<void>> => async (dispatch) => {
     try {
         dispatch({ type: CATEGORY_LIST_REQUEST });
 
@@ -15,11 +17,11 @@ export const listCategories = () => async (dispatch) => {
         });
 
         dispatch({ type: CATEGORY_LIST_SUCCESS, payload: data });
-    } catch (error: any) {
+    } catch (error) {
         dispatch({
             type: CATEGORY_LIST_FAIL,
             payload:
-                error.response?.data?.message || "Failed to fetch categories",
+                getErrorMessage(error, "Failed to fetch categories"),
         });
     }
 };

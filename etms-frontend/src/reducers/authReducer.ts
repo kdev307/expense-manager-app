@@ -7,14 +7,34 @@ import {
     AUTH_SIGNUP_SUCCESS,
     AUTH_SIGNUP_FAIL,
 } from "../constants/authConstants";
+import type { UserInfo } from "../types";
+import { loadUserInfo } from "../utils/session";
 
-const initialState = {
-    userInfo: null,
+interface AuthState {
+    userInfo: UserInfo | null;
+    loading: boolean;
+    error: string | null;
+}
+
+type AuthAction =
+    | { type: typeof AUTH_LOGIN_REQUEST | typeof AUTH_SIGNUP_REQUEST }
+    | { type: typeof AUTH_LOGIN_SUCCESS; payload: UserInfo }
+    | { type: typeof AUTH_SIGNUP_SUCCESS | typeof AUTH_LOGOUT }
+    | {
+          type: typeof AUTH_LOGIN_FAIL | typeof AUTH_SIGNUP_FAIL;
+          payload: string;
+      };
+
+const initialState: AuthState = {
+    userInfo: loadUserInfo(),
     loading: false,
     error: null,
 };
 
-export const authReducer = (state = initialState, action: any) => {
+export const authReducer = (
+    state = initialState,
+    action: AuthAction
+): AuthState => {
     switch (action.type) {
         case AUTH_LOGIN_REQUEST:
         case AUTH_SIGNUP_REQUEST:

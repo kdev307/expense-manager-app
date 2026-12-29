@@ -30,14 +30,11 @@ class LoginUserView(TokenObtainPairView):
     permission_classes = [AllowAny]
 
     def post(self, request, *args, **kwargs):
-        print("Incoming data:", request.data)
         email = request.data.get('username')
         response = super().post(request, *args, **kwargs)
 
         try:
             user = User.objects.get(email=email)
-            print(f"User found: {user.first_name} {user.last_name}")
-
             response.data["user"] = {
                 "id": user.id,
                 "username": user.username,
@@ -47,7 +44,6 @@ class LoginUserView(TokenObtainPairView):
             }
 
         except User.DoesNotExist:
-            print(f"No user found with email: {email}")
             response.data["user"] = None
 
         return response

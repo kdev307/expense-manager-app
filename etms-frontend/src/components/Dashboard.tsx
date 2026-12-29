@@ -19,7 +19,7 @@ import {
     getCurrentMonth,
     getMonthlySpending,
 } from "../utils/expense";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../hooks";
 import {
     createExpense,
     deleteExpense,
@@ -30,13 +30,7 @@ import Loader from "./atoms/Loader";
 import Subheadings from "./atoms/Subheadings";
 import Errors from "./atoms/Errors";
 
-interface Expense {
-    id: number;
-    category: number;
-    category_name?: string;
-    amount: number;
-    title: string;
-}
+import type { Expense, ExpenseInput } from "../types";
 
 const categoryIcons: { [key: string]: React.ReactNode } = {
     Food: <Restaurant style={{ fontSize: "3.6rem" }} />,
@@ -49,15 +43,9 @@ const categoryIcons: { [key: string]: React.ReactNode } = {
 };
 
 function Dashboard() {
-    const dispatch = useDispatch();
-    const { userInfo } = useSelector((state: any) => state.auth);
-    const { expenses, loading, error } = useSelector(
-        (state: any) => state.expenses
-    );
-
-    const { categories } = useSelector((state: any) => state.categories) || {
-        categories: [],
-    };
+    const dispatch = useAppDispatch();
+    const { userInfo } = useAppSelector((state) => state.auth);
+    const { expenses, loading, error } = useAppSelector((state) => state.expenses);
 
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
     const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
@@ -72,13 +60,13 @@ function Dashboard() {
         if (isModalOpen) setEditingExpense(null);
     };
 
-    const handleAddOrUpdateExpense = (expense: Expense) => {
+    const handleAddOrUpdateExpense = (expense: ExpenseInput) => {
         if (editingExpense) {
             dispatch(
                 updateExpense(
                     editingExpense.id,
                     expense.title,
-                    Number(expense.category),
+                    expense.category,
                     expense.amount
                 )
             );
@@ -86,7 +74,7 @@ function Dashboard() {
             dispatch(
                 createExpense(
                     expense.title,
-                    Number(expense.category),
+                    expense.category,
                     expense.amount
                 )
             );
@@ -169,7 +157,7 @@ function Dashboard() {
 
                 <Subheadings
                     subHeading={`${
-                        userInfo.user.name.split(" ")[0]
+                        userInfo?.user.name.split(" ")[0]
                     }'s Expenses`}
                 />
                 {loading && <Loader />}
@@ -217,7 +205,7 @@ interface ExpenseCardProps {
 function ExpenseCard({ expenseData, onEdit, onDelete }: ExpenseCardProps) {
     return (
         <div className="p-4 flex flex-col items-start justify-evenly gap-4 w-screen">
-            {categoryIcons[expenseData.category_name] || (
+            {categoryIcons[expenseData.category_name ?? ""] || (
                 <QuestionMark style={{ fontSize: "3.6rem" }} />
             )}
             <p className="p-4 text-2xl font-medium self-end">

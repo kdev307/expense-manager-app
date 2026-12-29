@@ -6,12 +6,12 @@ import {
 } from "@mui/icons-material";
 import Buttons from "./atoms/Buttons";
 import { Link, useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../hooks";
 import { logoutUser } from "../actions/authActions";
 
 function SideNav() {
-    const { userInfo } = useSelector((state: any) => state.auth);
-    const dispatch = useDispatch();
+    const { userInfo } = useAppSelector((state) => state.auth);
+    const dispatch = useAppDispatch();
     const navigate = useNavigate();
 
     const handleLogout = () => {
@@ -19,7 +19,7 @@ function SideNav() {
         navigate("/login");
     };
 
-    console.log("User Info: ", userInfo);
+    if (!userInfo) return null;
 
     return (
         <div className="px-20 mt-40 flex flex-col items-start justify-between gap-20">

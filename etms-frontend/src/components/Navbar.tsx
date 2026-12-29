@@ -1,11 +1,11 @@
-import { useSelector } from "react-redux";
+import { useAppSelector } from "../hooks";
 import { useState } from "react";
 import { Close, Menu } from "@mui/icons-material";
 import Subheadings from "./atoms/Subheadings";
 import SideNav from "./SideNav";
 
 function Navbar() {
-    const { userInfo } = useSelector((state: any) => state.auth);
+    const { userInfo } = useAppSelector((state) => state.auth);
     const [menuOpen, setMenuOpen] = useState(false);
 
     return (

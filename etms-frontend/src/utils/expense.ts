@@ -1,8 +1,4 @@
-// interface Expense {
-//     date: string;
-//     amount: number;
-//     category: string;
-// }
+import type { Expense } from "../types";
 
 export function formatDate(dateString: string): string {
     const options: Intl.DateTimeFormatOptions = {
@@ -21,7 +17,7 @@ export function getCurrentMonth(): string {
     return currMonth;
 }
 
-export function getMonthlySpending(expenses: Expenses[]): {
+export function getMonthlySpending(expenses: Expense[]): {
     total: number;
     categoryList: { category: string; amount: number }[];
 } {
@@ -36,14 +32,15 @@ export function getMonthlySpending(expenses: Expenses[]): {
             month: "long",
         });
         const expenseYear = expenseDate.getFullYear();
+        const category = expense.category_name ?? "Other Category";
 
         if (expenseMonth === currMonth && expenseYear === currYear) {
             total += Number(expense.amount);
 
-            if (!categoryTotal[expense.category_name]) {
-                categoryTotal[expense.category_name] = Number(0);
+            if (!categoryTotal[category]) {
+                categoryTotal[category] = Number(0);
             }
-            categoryTotal[expense.category_name] += Number(expense.amount);
+            categoryTotal[category] += Number(expense.amount);
         }
     });
 
