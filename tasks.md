@@ -11,9 +11,9 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 - [x] Monthly total and per-category summary
 - [x] Side menu with profile details and logout
 - [x] Manage Friends route (placeholder page only)
-- [x] Remove the DSA assignment files from the repository and its history
-- [x] Point `origin` at `kdev307/expense-manager-app` using the personal SSH key
 - [x] README with features, screenshots, setup and API
+- [x] Setup script, and a script that starts both servers
+- [x] Pinned `requirements.txt` and `.env.example` files
 
 ## Bugs
 
@@ -73,7 +73,6 @@ Proposed direction. Confirm the choices before starting.
 
 **Backend and tooling**
 
-- [ ] Add a pinned `requirements.txt` and `.env.example` files
 - [ ] Generate API docs with drf-spectacular
 - [ ] Add tests: pytest for the API, Vitest for components and Playwright for main flows (there are none today)
 - [ ] Add Docker Compose for the app and PostgreSQL

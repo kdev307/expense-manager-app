@@ -49,15 +49,35 @@ A full-stack app for tracking personal expenses, with a monthly spending summary
 
 ## Getting started
 
-You need Python 3.10+, Node.js 20+ and a running PostgreSQL server with an empty database.
+You need Python 3.10+, Node.js 20+ and a running PostgreSQL server. The scripts work on Linux and macOS, or on Windows through WSL.
 
-### Backend
+Set up the project once:
+
+```bash
+./scripts/setup.sh
+```
+
+It installs the backend and frontend packages, asks for your PostgreSQL details, creates the `.env` files, and prepares the database with its tables and expense categories. It is safe to run again: your settings and data are kept.
+
+Then start both servers:
+
+```bash
+./scripts/start.sh
+```
+
+Open `http://localhost:5173`. The API runs at `http://localhost:8000`. Press `Ctrl+C` to stop both.
+
+### Manual setup
+
+Use these steps if you would rather not use the scripts. Create an empty PostgreSQL database first.
+
+#### Backend
 
 ```bash
 python3 -m venv env
 source env/bin/activate
-pip install "django>=5.1,<5.2" djangorestframework djangorestframework-simplejwt django-cors-headers django-environ "psycopg[binary]"
 cd etmsBackend
+pip install -r requirements.txt
 ```
 
 Create `etmsBackend/.env`:
@@ -82,7 +102,7 @@ python manage.py runserver
 
 The API runs at `http://localhost:8000`.
 
-### Frontend
+#### Frontend
 
 Create `etms-frontend/.env`:
 
@@ -122,4 +142,5 @@ etmsBackend/       Django project
 ├── expenses/      Expense and category API
 └── users/         User model and authentication
 docs/screenshots/  README images
+scripts/           Setup and start scripts
 ```
