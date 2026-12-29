@@ -1,7 +1,11 @@
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import Q
 from rest_framework import serializers
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.exceptions import AuthenticationFailed
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer, TokenRefreshSerializer
+from rest_framework_simplejwt.settings import api_settings
+from rest_framework_simplejwt.utils import get_md5_hash_password
 from .models import User
 
 class UserSerializer(serializers.ModelSerializer):
@@ -13,6 +17,63 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_name(self, obj):
         return obj.get_full_name() or obj.email.split('@')[0]
+
+
+class ProfileSerializer(UserSerializer):
+    """The user's own details. Only the name and email can be changed."""
+
+    # The email is also the username, which allows 150 characters
+    email = serializers.EmailField(max_length=150)
+    current_password = serializers.CharField(write_only=True, required=False, trim_whitespace=False)
+    has_password = serializers.BooleanField(source='has_usable_password', read_only=True)
+    uses_google = serializers.SerializerMethodField()
+
+    class Meta(UserSerializer.Meta):
+        fields = [
+            *UserSerializer.Meta.fields, 'first_name', 'last_name',
+            'has_password', 'uses_google', 'date_joined', 'current_password',
+        ]
+        read_only_fields = ['username', 'role', 'date_joined']
+        extra_kwargs = {
+            'first_name': {'required': True, 'allow_blank': False},
+            'last_name': {'required': True, 'allow_blank': False},
+        }
+
+    def get_uses_google(self, user):
+        return bool(user.google_id)
+
+    def validate_email(self, email):
+        others = User.objects.exclude(pk=self.instance.pk)
+        if others.filter(Q(email__iexact=email) | Q(username__iexact=email)).exists():
+            raise serializers.ValidationError('An account with this email already exists.')
+        return email
+
+    def validate(self, attrs):
+        password = attrs.pop('current_password', '')
+        if attrs.get('email', self.instance.email) != self.instance.email:
+            # The email is used to log in, so an unlocked screen is not enough to change it
+            if not self.instance.has_usable_password():
+                raise serializers.ValidationError({'email': ['Set a password before changing your email.']})
+            if not self.instance.check_password(password):
+                raise serializers.ValidationError({'current_password': ['Wrong password.']})
+            attrs['username'] = attrs['email']
+        return attrs
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    # Not needed by accounts that have only used Google so far
+    current_password = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False)
+    new_password = serializers.CharField(trim_whitespace=False)
+
+    def validate(self, attrs):
+        user = self.context['request'].user
+        if user.has_usable_password() and not user.check_password(attrs.get('current_password', '')):
+            raise serializers.ValidationError({'current_password': ['Wrong password.']})
+        try:
+            validate_password(attrs['new_password'], user=user)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError({'new_password': error.messages})
+        return attrs
 
 
 class RegisterUserSerializer(serializers.ModelSerializer):
@@ -54,6 +115,17 @@ class LoginSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
         return {**super().validate(attrs), 'user': UserSerializer(self.user).data}
+
+
+class RefreshSerializer(TokenRefreshSerializer):
+    """Rejects sessions from before the last password change."""
+
+    def validate(self, attrs):
+        token = self.token_class(attrs['refresh'])
+        user = User.objects.filter(pk=token.get(api_settings.USER_ID_CLAIM)).first()
+        if user is None or token.get(api_settings.REVOKE_TOKEN_CLAIM) != get_md5_hash_password(user.password):
+            raise AuthenticationFailed('Log in again.')
+        return super().validate(attrs)
 
 
 class GoogleLoginSerializer(serializers.Serializer):

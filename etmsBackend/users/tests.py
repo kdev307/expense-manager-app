@@ -63,6 +63,86 @@ class ProfileTests(APITestCase):
 
     def test_profile_requires_login(self):
         self.assertEqual(self.client.get("/users/profile/").status_code, 401)
+        self.assertEqual(self.client.post("/users/password/", {}).status_code, 401)
+
+
+class EditProfileTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="jo@example.com", email="jo@example.com", password=PASSWORD,
+            first_name="Jo", last_name="Doe",
+        )
+        self.session = self.log_in("jo@example.com", PASSWORD).data
+        self.use(self.session)
+
+    def log_in(self, email, password):
+        return self.client.post("/users/login/", {"username": email, "password": password})
+
+    def use(self, session):
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {session['access']}")
+
+    def edit(self, **data):
+        return self.client.patch("/users/profile/", data)
+
+    def test_name_can_be_changed_but_not_the_role(self):
+        response = self.edit(first_name="Joan", role="admin", username="x", is_staff=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["name"], "Joan Doe")
+        self.user.refresh_from_db()
+        self.assertEqual((self.user.role, self.user.username, self.user.is_staff), ("normal", "jo@example.com", False))
+        self.assertEqual(self.edit(first_name=" ").status_code, 400)
+
+    def test_email_change_needs_the_password_and_changes_the_login(self):
+        for password in [{}, {"current_password": "wrong"}]:
+            response = self.edit(email="new@example.com", **password)
+            self.assertEqual(response.status_code, 400)
+            self.assertIn("current_password", response.data)
+        response = self.edit(email="new@example.com", current_password=PASSWORD)
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("current_password", response.data)
+        self.client.credentials()
+        self.assertEqual(self.log_in("new@example.com", PASSWORD).status_code, 200)
+        self.assertEqual(self.log_in("jo@example.com", PASSWORD).status_code, 401)
+
+    def test_email_of_another_account_is_rejected(self):
+        User.objects.create_user(username="sam@example.com", email="sam@example.com")
+        response = self.edit(email="Sam@example.com", current_password=PASSWORD)
+        self.assertEqual(response.data["email"], ["An account with this email already exists."])
+        self.assertEqual(self.edit(email=f"{'a' * 60}@{'b' * 60}.{'c' * 40}.com", current_password=PASSWORD).status_code, 400)
+
+    def test_password_change_logs_out_other_devices_only(self):
+        response = self.client.post("/users/password/", {"current_password": PASSWORD, "new_password": "Other-pass-1357"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.get("/users/profile/").status_code, 401)
+        self.assertEqual(self.client.post("/users/token/refresh/", {"refresh": self.session["refresh"]}).status_code, 401)
+
+        self.use(response.data)
+        self.assertEqual(self.client.get("/users/profile/").status_code, 200)
+        self.assertEqual(self.client.post("/users/token/refresh/", {"refresh": response.data["refresh"]}).status_code, 200)
+
+    def test_bad_password_changes_are_explained(self):
+        for field, data in [
+            ("current_password", {"current_password": "wrong", "new_password": "Other-pass-1357"}),
+            ("current_password", {"new_password": "Other-pass-1357"}),
+            ("new_password", {"current_password": PASSWORD, "new_password": "1"}),
+        ]:
+            with self.subTest(data=data):
+                response = self.client.post("/users/password/", data)
+                self.assertEqual(response.status_code, 400)
+                self.assertIn(field, response.data)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(PASSWORD))
+
+    def test_google_accounts_can_set_a_password(self):
+        user = User.objects.create_user(username="g@example.com", email="g@example.com", google_id="g")
+        self.client.credentials()
+        self.client.force_authenticate(user)
+        profile = self.client.get("/users/profile/").data
+        self.assertEqual((profile["has_password"], profile["uses_google"]), (False, True))
+        self.assertIn("email", self.edit(email="new@example.com").data)
+        self.assertEqual(self.client.post("/users/password/", {"new_password": PASSWORD}).status_code, 200)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(PASSWORD))
 
 
 class LoginTests(APITestCase):

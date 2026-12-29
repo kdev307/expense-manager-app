@@ -6,24 +6,48 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from .google import get_or_create_user, verify_credential
 from .models import User
 from .serializers import (
+    ChangePasswordSerializer,
     GoogleLoginSerializer,
     LoginSerializer,
+    ProfileSerializer,
+    RefreshSerializer,
     RegisterUserSerializer,
     UserSerializer,
 )
 
 
-class UserProfileView(generics.RetrieveAPIView):
-    serializer_class = UserSerializer
+def session_for(user):
+    refresh = RefreshToken.for_user(user)
+    return {
+        'access': str(refresh.access_token),
+        'refresh': str(refresh),
+        'user': UserSerializer(user).data,
+    }
+
+
+class UserProfileView(generics.RetrieveUpdateAPIView):
+    serializer_class = ProfileSerializer
     permission_classes = [IsAuthenticated]
 
     def get_object(self):
         return self.request.user
+
+
+class ChangePasswordView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ChangePasswordSerializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        request.user.set_password(serializer.validated_data['new_password'])
+        request.user.save(update_fields=['password'])
+        # Older tokens stop working, so this device needs new ones
+        return Response(session_for(request.user))
 
 
 class RegisterUserView(generics.CreateAPIView):
@@ -34,6 +58,10 @@ class RegisterUserView(generics.CreateAPIView):
 
 class LoginUserView(TokenObtainPairView):
     serializer_class = LoginSerializer
+
+
+class RefreshTokenView(TokenRefreshView):
+    serializer_class = RefreshSerializer
 
 
 class GoogleLoginView(APIView):
@@ -53,9 +81,4 @@ class GoogleLoginView(APIView):
         details = verify_credential(serializer.validated_data['credential'])
         user = get_or_create_user(details, serializer.validated_data.get('password'))
         update_last_login(None, user)
-        refresh = RefreshToken.for_user(user)
-        return Response({
-            'access': str(refresh.access_token),
-            'refresh': str(refresh),
-            'user': UserSerializer(user).data,
-        })
+        return Response(session_for(user))
