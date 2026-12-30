@@ -29,11 +29,10 @@ class SummarySerializer(serializers.Serializer):
 
 class ExpenseSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source="category.name", read_only=True)
-    user = serializers.HiddenField(default=serializers.CurrentUserDefault()) 
 
     class Meta:
         model = Expense
-        fields = ["id", "user", "title", "category", "category_name", "amount", "date"]
+        fields = ["id", "title", "category", "category_name", "amount", "date"]
 
     def validate_date(self, value):
         # The server uses UTC, where it can still be yesterday for the user

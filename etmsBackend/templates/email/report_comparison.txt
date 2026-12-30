@@ -1,0 +1,1 @@
+{% load humanize %}{{ count }} expense{{ count|pluralize }}{% if previous %}, {% if difference %}₹{{ difference|floatformat:2|intcomma }} {% if is_more %}more{% else %}less{% endif %} than{% else %}the same as{% endif %} in {{ month_before|date:'F' }}{% endif %}

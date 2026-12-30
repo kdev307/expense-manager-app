@@ -38,7 +38,7 @@ class ProfileSerializer(UserSerializer):
     class Meta(UserSerializer.Meta):
         fields = [
             *UserSerializer.Meta.fields, 'first_name', 'last_name',
-            'has_password', 'uses_google', 'can_upgrade', 'date_joined', 'current_password',
+            'has_password', 'uses_google', 'can_upgrade', 'monthly_report', 'date_joined', 'current_password',
         ]
         read_only_fields = ['username', 'role', 'date_joined']
         extra_kwargs = {
@@ -48,6 +48,11 @@ class ProfileSerializer(UserSerializer):
 
     def get_can_upgrade(self, user) -> bool:
         return settings.DEMO_PREMIUM and not user.is_premium
+
+    def validate_monthly_report(self, value):
+        if value and not self.instance.is_premium:
+            raise serializers.ValidationError('This needs premium.')
+        return value
 
     def get_uses_google(self, user) -> bool:
         return bool(user.google_id)

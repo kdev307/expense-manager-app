@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',
     'rest_framework',
     'corsheaders',
     'rest_framework_simplejwt',
@@ -52,7 +53,8 @@ INSTALLED_APPS = [
 
     # Local Apps
     'users',
-    'expenses'
+    'expenses',
+    'sharing',
 ]
 
 MIDDLEWARE = [
@@ -133,6 +135,7 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
+    'DEFAULT_THROTTLE_RATES': {'email': '20/hour'}, # Per user
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
@@ -264,6 +267,8 @@ UNFOLD = {
                     {'title': 'Overview', 'icon': 'dashboard', 'link': reverse_lazy('admin:index')},
                     {'title': 'Expenses', 'icon': 'receipt_long', 'link': reverse_lazy('admin:expenses_expense_changelist')},
                     {'title': 'Categories', 'icon': 'sell', 'link': reverse_lazy('admin:expenses_category_changelist')},
+                    {'title': 'Connections', 'icon': 'share', 'link': reverse_lazy('admin:sharing_connection_changelist')},
+                    {'title': 'Sent reports', 'icon': 'mail', 'link': reverse_lazy('admin:sharing_reportdelivery_changelist')},
                     {'title': 'Users', 'icon': 'group', 'link': reverse_lazy('admin:users_user_changelist')},
                 ],
             },

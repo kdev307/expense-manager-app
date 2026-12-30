@@ -7,8 +7,11 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
 from rest_framework.exceptions import ValidationError
 from rest_framework.filters import SearchFilter
+from rest_framework.permissions import SAFE_METHODS
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from sharing.access import ACCOUNT_PARAMETER, get_account
 
 from .filters import ExpenseFilter, StableOrderingFilter
 from .models import Category, Expense
@@ -25,17 +28,22 @@ class CategoryListView(generics.ListAPIView):
 
 
 class OwnExpensesMixin:
-    """Users can only reach their own expenses."""
+    """Users can only reach their own expenses, and those of accounts shared with them."""
 
     serializer_class = ExpenseSerializer
     queryset = Expense.objects.select_related("category")
 
     def get_queryset(self):
-        return super().get_queryset().filter(user=self.request.user)
+        # The API docs are made without a request
+        if getattr(self, "swagger_fake_view", False):
+            return super().get_queryset().none()
+        return super().get_queryset().filter(user=self.get_account())
+
+    def get_account(self):
+        return get_account(self.request, write=self.request.method not in SAFE_METHODS)
 
 
-class ExpenseListCreate(OwnExpensesMixin, generics.ListCreateAPIView):
-    pagination_class = ExpensePagination
+class FilteredExpensesMixin:
     filter_backends = [DjangoFilterBackend, SearchFilter, StableOrderingFilter]
     filterset_class = ExpenseFilter
     search_fields = ["title"]
@@ -43,10 +51,20 @@ class ExpenseListCreate(OwnExpensesMixin, generics.ListCreateAPIView):
     ordering = ["-date"]
 
 
+@extend_schema(parameters=[ACCOUNT_PARAMETER])
+class ExpenseListCreate(OwnExpensesMixin, FilteredExpensesMixin, generics.ListCreateAPIView):
+    pagination_class = ExpensePagination
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.get_account())
+
+
+@extend_schema(parameters=[ACCOUNT_PARAMETER])
 class ExpenseDelete(OwnExpensesMixin, generics.DestroyAPIView):
     pass
 
 
+@extend_schema(parameters=[ACCOUNT_PARAMETER])
 class ExpenseEdit(OwnExpensesMixin, generics.UpdateAPIView):
     pass
 
@@ -60,13 +78,13 @@ class ExpenseSummary(APIView):
     """Totals for one month, with the daily totals needed to compare it with earlier ones."""
 
     @extend_schema(
-        parameters=[OpenApiParameter("month", str, description="YYYY-MM. The current month if left out")],
+        parameters=[ACCOUNT_PARAMETER, OpenApiParameter("month", str, description="YYYY-MM. The current month if left out")],
         responses=SummarySerializer,
     )
     def get(self, request):
         month = self.get_month(request.query_params.get("month"))
         end = months_later(month, 1)
-        expenses = Expense.objects.filter(user=request.user)
+        expenses = Expense.objects.filter(user=get_account(request))
         in_month = expenses.filter(date__gte=month, date__lt=end)
         recent = expenses.filter(date__gte=months_later(month, 1 - SUMMARY_MONTHS), date__lt=end)
         return Response(SummarySerializer({

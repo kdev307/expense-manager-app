@@ -1,0 +1,7 @@
+{% load humanize %}{% autoescape off %}{% if owner_email %}{{ owner_email }} spent{% else %}You spent{% endif %} ₹{{ total|floatformat:2|intcomma }} in {{ month|date:'F Y' }}
+{% include 'email/report_comparison.txt' %}
+{% for category in categories %}{{ category.name }}: ₹{{ category.amount|floatformat:2|intcomma }} ({{ category.share }}%)
+{% endfor %}
+Open Expense Manager: {{ app_link }}
+Stop these emails: {{ stop_link }}
+{% endautoescape %}

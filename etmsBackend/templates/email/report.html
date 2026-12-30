@@ -1,0 +1,15 @@
+{% extends 'email/base.html' %}
+{% load humanize %}
+{% block content %}
+<p style="margin:0;color:#6b6b6b">{% if owner_email %}{{ owner_email }} spent{% else %}You spent{% endif %} in {{ month|date:'F Y' }}</p>
+<h1 style="margin:0 0 4px;font-size:30px;line-height:1.3">₹{{ total|floatformat:2|intcomma }}</h1>
+<p style="margin:0 0 24px;color:#6b6b6b">{% include 'email/report_comparison.txt' %}</p>
+{% if categories %}
+<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">
+<tr><th align="left" style="padding:8px 0;border-bottom:1px solid #171717">Category</th><th align="right" style="padding:8px 0;border-bottom:1px solid #171717">Share</th><th align="right" style="padding:8px 0;border-bottom:1px solid #171717">Spent</th></tr>
+{% for category in categories %}<tr><td style="padding:8px 0;border-bottom:1px solid #e5e5e5">{{ category.name }}</td><td align="right" style="padding:8px 0;border-bottom:1px solid #e5e5e5;color:#6b6b6b">{{ category.share }}%</td><td align="right" style="padding:8px 0;border-bottom:1px solid #e5e5e5">₹{{ category.amount|floatformat:2|intcomma }}</td></tr>
+{% endfor %}</table>
+{% endif %}
+<p style="margin:24px 0 0"><a href="{{ app_link }}" style="display:inline-block;padding:10px 18px;background:#171717;color:#ffffff;border-radius:8px;text-decoration:none;font-weight:600">Open Expense Manager</a></p>
+{% endblock %}
+{% block footer %}{% if owner_email %}You get this because {{ owner_email }} shares their report with you.{% else %}You get this because you asked for it in Expense Manager.{% endif %} <a href="{{ stop_link }}" style="color:#6b6b6b">Stop these emails</a>{% endblock %}

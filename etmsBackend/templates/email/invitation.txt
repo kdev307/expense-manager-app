@@ -1,0 +1,8 @@
+{% autoescape off %}{{ subject }}
+
+{% include 'email/invitation_text.txt' %}
+See the invitation:
+{{ connection.link }}
+
+The link works for 14 days. If you do not know {{ sender }}, ignore this email and nothing happens.
+{% endautoescape %}

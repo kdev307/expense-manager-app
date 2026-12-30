@@ -21,6 +21,7 @@ class User(AbstractUser):
     # Google's permanent ID for the user. Emails can change, this does not.
     google_id = models.CharField(max_length=255, unique=True, null=True, blank=True, editable=False)
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='normal')
+    monthly_report = models.BooleanField('emails themselves the monthly report', default=False)
 
     @property
     def is_premium(self):
