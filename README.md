@@ -12,11 +12,15 @@ A full-stack app for tracking personal expenses, with a monthly spending summary
 - **Search and filters** – find expenses by title, category or dates, sort them, and see the total of what matches.
 - **Charts** – a pie of this month's spending by category, this month against last month, day by day, and totals for the last 6 months. The figures can also be read as text.
 - **Profile** – change your name, email or password. A new password logs out your other devices.
+- **Premium** – a demo upgrade without payment, which adds:
+  - a monthly expense report by email, for you and for people you choose
+  - sharing your account, or managing someone else's, such as your child's. The other person must accept first, and either can stop it
+  - exporting expenses as CSV
 - **Admin panel** – an overview, and searchable lists of users, expenses and categories.
-- **Light and dark themes** – black, white and gray. It follows your system setting, or you can choose one.
+- **Light and dark themes** – black, white and gray. Choose one, or follow your system setting.
 - **Works on phones** – the layout adapts to small screens.
 
-**In progress:** Friends and Get Premium are placeholders for now. See [tasks.md](./tasks.md) for planned work.
+**In progress:** Friends is a placeholder for now. See [tasks.md](./tasks.md) for planned work.
 
 ## Screenshots
 
@@ -40,6 +44,14 @@ A full-stack app for tracking personal expenses, with a monthly spending summary
 
 ![Profile page with personal details and password](./docs/screenshots/profile.png)
 
+### Premium
+
+![Premium page comparing it with the free plan](./docs/screenshots/premium.png)
+
+### Sharing
+
+![Sharing page with reports, invitations and followed accounts](./docs/screenshots/sharing.png)
+
 ### Admin panel
 
 ![Admin overview with totals and recent expenses](./docs/screenshots/admin.png)
@@ -59,6 +71,7 @@ A full-stack app for tracking personal expenses, with a monthly spending summary
 | Frontend | React 19, TypeScript 6, Vite 8, Redux Toolkit with RTK Query, React Router 8, Tailwind CSS 4, shadcn/ui, Recharts, React Hook Form, Zod |
 | Backend | Python 3.13, Django 5.2 LTS, Django REST Framework, Simple JWT, django-filter, drf-spectacular, Django Unfold, google-auth, django-cors-headers, django-environ |
 | Database | PostgreSQL 17, in Docker |
+| Email | Mailpit for development, SendGrid when deployed |
 
 ## Getting started
 
@@ -78,7 +91,7 @@ Then start the app:
 ./scripts/start.sh
 ```
 
-Open `http://localhost:5173`. The API runs at `http://localhost:8000`. Press `Ctrl+C` to stop both servers. PostgreSQL keeps running in the background on port 5435.
+Open `http://localhost:5173`. The API runs at `http://localhost:8000`. Press `Ctrl+C` to stop both servers. PostgreSQL (port 5435) and Mailpit (ports 1026 and 8026) keep running in the background.
 
 ### Sample data
 
@@ -113,6 +126,31 @@ uv run manage.py createsuperuser
 
 Use your email as the username too, so that the account also works in the app.
 
+### Emails and monthly reports
+
+During development, Mailpit catches every email. Nothing reaches real inboxes. Read them at `http://localhost:8026`.
+
+Reports go out when this command runs. Schedule it once a day: it covers last month, sends each report only once, and retries any that failed.
+
+```bash
+cd etmsBackend
+uv run manage.py send_monthly_reports
+```
+
+To send real emails from a deployed app, verify a sender in [SendGrid](https://app.sendgrid.com/settings/sender_auth), create an API key that can send mail, and set:
+
+```bash
+DJANGO_EMAIL_HOST=smtp.sendgrid.net
+DJANGO_EMAIL_PORT=587
+DJANGO_EMAIL_USE_TLS=True
+DJANGO_EMAIL_USER=apikey # This exact word
+DJANGO_EMAIL_PASSWORD=your-sendgrid-api-key
+DJANGO_EMAIL_FROM=Expense Manager <verified-sender@your-domain.com>
+DJANGO_FRONTEND_URL=https://your-domain.com # Used in email links
+```
+
+The free upgrade to premium only works when `DJANGO_DEBUG` is `True`. To allow it elsewhere, set `DJANGO_DEMO_PREMIUM=True`.
+
 ### Google sign-in (optional)
 
 1. In the [Google Cloud console](https://console.cloud.google.com/auth/clients), create an OAuth client of type **Web application**. A new project asks you to fill in the consent screen first.
@@ -128,7 +166,7 @@ If the email already has an account, its password is asked for once to connect t
 ### Database commands
 
 ```bash
-# Stop PostgreSQL and keep the data
+# Stop PostgreSQL and Mailpit, and keep the data
 docker compose --env-file etmsBackend/.env down
 
 # Resetting the database: deletes all data, then creates it again
@@ -150,7 +188,7 @@ cd etms-frontend && npm run test:e2e
 
 Interactive docs are at `http://localhost:8000/api/docs/`, and the OpenAPI schema is at `/api/schema/`. Outside development, only admins can open them.
 
-All endpoints except register, login, Google and token refresh need an `Authorization: Bearer <access token>` header.
+All endpoints except register, login, Google, token refresh and invitations need an `Authorization: Bearer <access token>` header.
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
@@ -163,9 +201,17 @@ All endpoints except register, login, Google and token refresh need an `Authoriz
 | POST | `/users/password/` | Change your password and get new tokens |
 | GET | `/api/categories/` | List categories |
 | GET, POST | `/api/expenses/` | List or create expenses. The list accepts `search`, `category`, `date_from`, `date_to`, `ordering`, `page` and `page_size` |
+| GET | `/api/expenses/export/` | Matching expenses as CSV. Needs premium |
+| POST, DELETE | `/users/premium/` | Switch premium on or off |
+| GET, POST | `/api/connections/` | List connections, or invite someone. Inviting needs premium |
+| DELETE | `/api/connections/<id>/` | End a connection |
+| GET, POST, DELETE | `/api/invitations/<token>/` | See, accept or decline an invitation from an email |
+| POST | `/api/reports/send/` | Email yourself the report of a `month`. Needs premium |
 | GET | `/api/expenses/summary/` | Totals for a `month`, such as `2026-12`, with the daily totals behind the charts |
 | PUT, PATCH | `/api/expenses/<id>/` | Update an expense |
 | DELETE | `/api/expenses/delete/<id>/` | Delete an expense |
+
+The expense endpoints also accept `account`, the ID of an account shared with you.
 
 ## Project structure
 
@@ -178,8 +224,9 @@ etms-frontend/     React app
     └── components/ Shared components, with shadcn/ui in ui/
 etmsBackend/       Django project
 ├── expenses/      Expense and category API
-└── users/         User model and authentication
+├── sharing/       Connections, invitations and monthly reports
+└── users/         User model, authentication and premium
 docs/screenshots/  README images
 scripts/           Setup and start scripts
-docker-compose.yml PostgreSQL for development
+docker-compose.yml PostgreSQL and Mailpit for development
 ```

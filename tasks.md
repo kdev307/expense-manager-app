@@ -28,6 +28,11 @@ What is done, what is broken and what comes next. Tick items off as they are fin
 - [x] Charts for this month against last month, and for the last 6 months
 - [x] Pie chart of spending by category
 - [x] Search, filter and sort expenses, with pagination
+- [x] Premium with a demo upgrade
+- [x] Monthly report by email, with Mailpit for development and SendGrid when deployed
+- [x] Share an account or report, and manage the account of someone else
+- [x] CSV export
+- [x] Theme can be light, dark or follow the system
 - [x] API docs with drf-spectacular
 - [x] Expenses can be given any past date
 - [x] Month and year picker for looking back at earlier spending
@@ -64,8 +69,12 @@ None known.
 ### Features
 
 - [ ] Build the Manage Friends page and its API
-- [ ] Build the Get Premium flow and decide what premium includes
-- [ ] Email a monthly expense report
+- [ ] Budgets per category, with email alerts (premium)
+- [ ] Own categories (premium)
+- [ ] Recurring expenses, such as rent (premium)
+- [ ] PDF export (premium)
+- [ ] Real payments for premium, such as Razorpay
+- [ ] Verify email addresses at sign-up
 
 ### Professional revamp
 
@@ -81,5 +90,5 @@ None known.
 ### Suggested order
 
 1. Add GitHub Actions, so every push is checked.
-2. Decide what Premium includes, then build it with the monthly report.
+2. Build the remaining premium features, starting with budgets.
 3. Decide how Friends should work, then build it.
