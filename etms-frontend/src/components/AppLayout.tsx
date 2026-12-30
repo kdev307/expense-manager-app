@@ -1,6 +1,7 @@
 import { LayoutDashboard, ReceiptText, Users } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router";
 import AccountMenu from "@/features/auth/AccountMenu";
+import ActiveAccountBanner from "@/features/sharing/ActiveAccountBanner";
 import type { User } from "@/features/auth/session";
 import { cn } from "@/lib/utils";
 import Logo from "./Logo";
@@ -45,6 +46,7 @@ function AppLayout({ user }: { user: User }) {
                     </div>
                 </div>
             </header>
+            <ActiveAccountBanner />
             <main className="mx-auto max-w-5xl px-4 py-8">
                 <Outlet />
             </main>

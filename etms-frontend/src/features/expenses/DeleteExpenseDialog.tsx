@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { useAppSelector } from "@/app/hooks";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -9,6 +10,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { selectActiveAccount } from "../sharing/activeAccountSlice";
 import { useDeleteExpenseMutation, type Expense } from "./expensesApi";
 import { formatAmount } from "./format";
 
@@ -18,10 +20,14 @@ interface DeleteExpenseDialogProps {
 }
 
 function DeleteExpenseDialog({ expense, onClose }: DeleteExpenseDialogProps) {
+    const account = useAppSelector(selectActiveAccount);
     const [deleteExpense, { isLoading }] = useDeleteExpenseMutation();
 
     const handleDelete = async () => {
-        const { error } = await deleteExpense(expense.id);
+        const { error } = await deleteExpense({
+            id: expense.id,
+            account: account?.id,
+        });
         if (error) {
             toast.error("Could not delete the expense. Please try again.");
         } else {

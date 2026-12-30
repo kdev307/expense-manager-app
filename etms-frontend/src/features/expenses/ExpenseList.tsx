@@ -7,11 +7,17 @@ import { UNCATEGORISED } from "./summary";
 
 interface ExpenseListProps {
     expenses: Expense[];
+    canEdit: boolean;
     onEdit: (expense: Expense) => void;
     onDelete: (expense: Expense) => void;
 }
 
-function ExpenseList({ expenses, onEdit, onDelete }: ExpenseListProps) {
+function ExpenseList({
+    expenses,
+    canEdit,
+    onEdit,
+    onDelete,
+}: ExpenseListProps) {
     return (
         <ul aria-label="Expenses" className="divide-y">
             {expenses.map((expense) => {
@@ -32,24 +38,26 @@ function ExpenseList({ expenses, onEdit, onDelete }: ExpenseListProps) {
                         <p className="font-medium tabular-nums">
                             {formatAmount(expense.amount)}
                         </p>
-                        <div className="flex">
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                aria-label={`Edit ${title}`}
-                                onClick={() => onEdit(expense)}
-                            >
-                                <Pencil />
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                aria-label={`Delete ${title}`}
-                                onClick={() => onDelete(expense)}
-                            >
-                                <Trash2 />
-                            </Button>
-                        </div>
+                        {canEdit && (
+                            <div className="flex">
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={`Edit ${title}`}
+                                    onClick={() => onEdit(expense)}
+                                >
+                                    <Pencil />
+                                </Button>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={`Delete ${title}`}
+                                    onClick={() => onDelete(expense)}
+                                >
+                                    <Trash2 />
+                                </Button>
+                            </div>
+                        )}
                     </li>
                 );
             })}

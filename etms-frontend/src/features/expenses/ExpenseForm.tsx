@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { useAppSelector } from "@/app/hooks";
 import SubmitButton from "@/components/SubmitButton";
 import TextField from "@/components/TextField";
 import {
@@ -16,6 +17,7 @@ import {
 } from "@/components/ui/native-select";
 import { showServerErrors } from "@/lib/errors";
 import type { Category } from "../categories/categoriesApi";
+import { selectActiveAccount } from "../sharing/activeAccountSlice";
 import {
     useAddExpenseMutation,
     useUpdateExpenseMutation,
@@ -55,6 +57,7 @@ interface ExpenseFormProps {
 }
 
 function ExpenseForm({ expense, categories, onSaved }: ExpenseFormProps) {
+    const account = useAppSelector(selectActiveAccount);
     const [addExpense] = useAddExpenseMutation();
     const [updateExpense] = useUpdateExpenseMutation();
     const { register, handleSubmit, setError, formState } = useForm({
@@ -74,6 +77,7 @@ function ExpenseForm({ expense, categories, onSaved }: ExpenseFormProps) {
             category: Number(category),
             amount: Number(amount),
             date,
+            account: account?.id,
         };
         const { error } = expense
             ? await updateExpense({ id: expense.id, ...values })

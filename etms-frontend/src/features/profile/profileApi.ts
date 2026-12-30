@@ -8,13 +8,15 @@ export interface Profile extends User {
     has_password: boolean; // False for accounts that only use Google
     uses_google: boolean;
     can_upgrade: boolean;
+    monthly_report: boolean;
     date_joined: string;
 }
 
 interface UpdateProfileRequest {
-    first_name: string;
-    last_name: string;
-    email: string;
+    first_name?: string;
+    last_name?: string;
+    email?: string;
+    monthly_report?: boolean;
     current_password?: string; // Needed to change the email
 }
 
@@ -52,7 +54,9 @@ const profileApi = api.injectEndpoints({
                 url: "/users/premium/",
                 method: enabled ? "POST" : "DELETE",
             }),
-            invalidatesTags: (_, error) => (error ? [] : ["Profile"]),
+            // Premium also decides which connections work
+            invalidatesTags: (_, error) =>
+                error ? [] : ["Profile", "Connection"],
             async onQueryStarted(_, { dispatch, queryFulfilled }) {
                 try {
                     dispatch(userUpdated((await queryFulfilled).data));

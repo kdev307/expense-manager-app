@@ -31,6 +31,12 @@ export default defineConfig({
                 DJANGO_DB_USER: "unused",
                 DJANGO_DB_PASSWORD: "unused",
                 DJANGO_GOOGLE_CLIENT_ID: "",
+                DJANGO_FRONTEND_URL: "http://localhost:5174",
+                // Emails become files, for the tests to read
+                DJANGO_EMAIL_BACKEND:
+                    "django.core.mail.backends.filebased.EmailBackend",
+                DJANGO_EMAIL_FILE_PATH:
+                    "../etms-frontend/node_modules/.e2e-emails",
                 DJANGO_CORS_ORIGINS: "http://localhost:5174",
             },
         },

@@ -1,4 +1,4 @@
-import { BadgeCheck, LogOut, UserRound } from "lucide-react";
+import { BadgeCheck, LogOut, Share2, UserRound } from "lucide-react";
 import { Link } from "react-router";
 import { useAppDispatch } from "@/app/hooks";
 import { Badge } from "@/components/ui/badge";
@@ -59,6 +59,10 @@ function AccountMenu({ user }: { user: User }) {
                 <DropdownMenuItem render={<Link to="/profile" />}>
                     <UserRound />
                     Profile
+                </DropdownMenuItem>
+                <DropdownMenuItem render={<Link to="/sharing" />}>
+                    <Share2 />
+                    Sharing
                 </DropdownMenuItem>
                 <DropdownMenuItem render={<Link to="/premium" />}>
                     <BadgeCheck />

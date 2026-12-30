@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 const PASSWORD = "Demo-pass-2468";
@@ -566,4 +567,116 @@ test("the theme can follow the device", async ({ page }) => {
     await expect(root).toHaveClass(/dark/);
     await page.emulateMedia({ colorScheme: "light" });
     await expect(root).not.toHaveClass(/dark/);
+});
+
+test.describe("premium and sharing", () => {
+    // The link in the newest email to an address
+    async function invitationLink(email: string) {
+        const folder = "node_modules/.e2e-emails";
+        let link: string | undefined;
+        await expect(() => {
+            link = readdirSync(folder)
+                .map((name) => readFileSync(`${folder}/${name}`, "utf8"))
+                .find((text) => text.includes(`To: ${email}`))
+                ?.match(/http:\S+\/invitation\/[\w-]+/)?.[0];
+            expect(link).toBeTruthy();
+        }).toPass();
+        return link!;
+    }
+
+    async function upgrade(page: Page) {
+        await page.goto("/premium");
+        await page.getByRole("button", { name: "Upgrade" }).click();
+        await expect(
+            page.getByRole("heading", { name: "You have Premium" })
+        ).toBeVisible();
+    }
+
+    test("a parent manages a child's account", async ({ page, browser }) => {
+        const child = newEmail();
+        const parent = await startLoggedIn(page);
+        await page.goto("/sharing");
+        await expect(
+            page.getByRole("form", { name: "Ask for access" })
+        ).toHaveCount(0);
+        await upgrade(page);
+        await page.goto("/sharing");
+        const form = page.getByRole("form", { name: "Ask for access" });
+        await form.getByLabel("Email").fill(child);
+        await form.getByRole("button", { name: "Invite" }).click();
+        await expect(page.getByText("Invited", { exact: true })).toBeVisible();
+
+        // The child has no account yet, and comes back here after signing up
+        const childPage = await (await browser.newContext()).newPage();
+        await childPage.goto(await invitationLink(child));
+        await expect(
+            childPage.getByText(`${parent} asks for access to your expenses`)
+        ).toBeVisible();
+        await childPage.getByRole("link", { name: "Log in to accept" }).click();
+        await childPage.getByRole("link", { name: "Sign up" }).click();
+        await childPage.getByLabel("First name").fill("Asha");
+        await childPage.getByLabel("Last name").fill("Rao");
+        await childPage.getByLabel("Email").fill(child);
+        await childPage
+            .getByLabel("Password", { exact: true })
+            .fill(PASSWORD);
+        await childPage.getByLabel("Confirm password").fill(PASSWORD);
+        await childPage.getByRole("button", { name: "Create account" }).click();
+        await expect(childPage).toHaveURL(/\/login$/);
+        await logIn(childPage, child);
+        await childPage.getByRole("button", { name: "Accept" }).click();
+        await expect(childPage.getByText("Invitation accepted")).toBeVisible();
+
+        await page.reload();
+        await page.getByRole("button", { name: `Open the account of ${child}` }).click();
+        await expect(
+            page.getByText(`Managing the account of ${child}`)
+        ).toBeVisible();
+        await addExpense(page, "School book", "250", "Shopping");
+        await page.getByRole("button", { name: "Back to mine" }).click();
+        await expect(page.getByText("No expenses yet")).toBeVisible();
+
+        await childPage.goto("/");
+        await expect(
+            childPage.getByRole("button", { name: "Edit School book" })
+        ).toBeVisible();
+
+        // The child ends it, and the parent can no longer open the account
+        await childPage.goto("/sharing");
+        await childPage.getByRole("button", { name: `Remove ${parent}` }).click();
+        await expect(childPage.getByText("Nobody.")).toBeVisible();
+        await page.goto("/sharing");
+        await expect(page.getByText("None yet.")).toBeVisible();
+        await childPage.context().close();
+    });
+
+    test("a viewer without an account accepts reports", async ({
+        page,
+        browser,
+    }) => {
+        await startLoggedIn(page);
+        await upgrade(page);
+        await page.getByRole("link", { name: /^Set up sharing/ }).click();
+        const saved = page.waitForResponse("**/users/profile/");
+        await page.getByLabel("Email me my report every month").check();
+        await saved;
+        await page.reload();
+        await expect(
+            page.getByLabel("Email me my report every month")
+        ).toBeChecked();
+        const gran = newEmail();
+        const form = page.getByRole("form", { name: "Share my expenses" });
+        await form.getByLabel("Email").fill(gran);
+        await form.getByRole("button", { name: "Invite" }).click();
+
+        const other = await (await browser.newContext()).newPage();
+        await other.goto(await invitationLink(gran));
+        await other.getByRole("button", { name: "Accept" }).click();
+        await expect(other.getByText("Invitation accepted")).toBeVisible();
+        await other.getByRole("button", { name: "Stop this" }).click();
+        await expect(other.getByText("All done")).toBeVisible();
+        await other.reload();
+        await expect(other.getByText("This invitation has ended")).toBeVisible();
+        await other.context().close();
+    });
 });

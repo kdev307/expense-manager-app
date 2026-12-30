@@ -1,10 +1,12 @@
 import { ReceiptText } from "lucide-react";
 import { Link } from "react-router";
+import { useAppSelector } from "@/app/hooks";
 import EmptyState from "@/components/EmptyState";
 import LoadError from "@/components/LoadError";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { selectActiveAccount } from "../sharing/activeAccountSlice";
 import ExpenseList from "./ExpenseList";
 import { useGetExpensesQuery } from "./expensesApi";
 import { monthAndYear, toDateString } from "./format";
@@ -19,12 +21,14 @@ interface MonthExpensesProps {
 
 // The newest expenses of a month, with a link to all of them
 function MonthExpenses({ month, hasAnyExpenses, dialogs }: MonthExpensesProps) {
+    const account = useAppSelector(selectActiveAccount);
     const from = toDateString(month);
     const to = toDateString(endOfMonth(month));
     const { currentData, isError, isFetching, refetch } = useGetExpensesQuery({
         date_from: from,
         date_to: to,
         page_size: 5,
+        account: account?.id,
     });
 
     if (isError && !currentData) {
@@ -47,6 +51,7 @@ function MonthExpenses({ month, hasAnyExpenses, dialogs }: MonthExpensesProps) {
             {count > 0 ? (
                 <ExpenseList
                     expenses={results}
+                    canEdit={account?.canEdit ?? true}
                     onEdit={dialogs.openForm}
                     onDelete={dialogs.setDeleting}
                 />

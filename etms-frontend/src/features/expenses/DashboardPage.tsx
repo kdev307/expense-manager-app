@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { selectUser } from "../auth/authSlice";
+import { selectActiveAccount } from "../sharing/activeAccountSlice";
 import ExpenseDialogs from "./ExpenseDialogs";
 import { useGetSummaryQuery } from "./expensesApi";
 import { monthAndYear, monthName, parseDate } from "./format";
@@ -20,6 +21,8 @@ const SpendingCharts = lazy(() => import("./SpendingCharts"));
 
 function DashboardPage() {
     const user = useAppSelector(selectUser);
+    const account = useAppSelector(selectActiveAccount);
+    const canEdit = account?.canEdit ?? true;
     const dialogs = useExpenseDialogs();
 
     // Null follows the current month
@@ -29,7 +32,10 @@ function DashboardPage() {
     const month = chosenMonth ?? thisMonth;
 
     const { data, currentData, isError, isFetching, refetch } =
-        useGetSummaryQuery(toMonthString(month));
+        useGetSummaryQuery({
+            month: toMonthString(month),
+            account: account?.id,
+        });
 
     // While another month loads, the last one stays on screen
     const shownMonth = data ? parseDate(`${data.month}-01`) : month;
@@ -45,9 +51,10 @@ function DashboardPage() {
                     <h1 className="text-2xl font-semibold tracking-tight">
                         Dashboard
                     </h1>
-                    <p className="text-sm text-muted-foreground">
-                        Hello {user?.name.split(" ")[0]}, here is your spending
-                        for {monthAndYear(month)}.
+                    <p className="text-sm wrap-anywhere text-muted-foreground">
+                        {account
+                            ? `Spending of ${account.person} in ${monthAndYear(month)}`
+                            : `Hello ${user?.name.split(" ")[0]}, here is your spending for ${monthAndYear(month)}.`}
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -61,10 +68,12 @@ function DashboardPage() {
                         latest={thisMonth}
                         onChange={showMonth}
                     />
-                    <Button onClick={() => dialogs.openForm(null)}>
-                        <Plus />
-                        Add expense
-                    </Button>
+                    {canEdit && (
+                        <Button onClick={() => dialogs.openForm(null)}>
+                            <Plus />
+                            Add expense
+                        </Button>
+                    )}
                 </div>
             </div>
 

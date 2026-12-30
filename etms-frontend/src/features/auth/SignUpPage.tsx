@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
 import SubmitButton from "@/components/SubmitButton";
@@ -30,6 +30,7 @@ const schema = z
 
 function SignUpPage() {
     const navigate = useNavigate();
+    const { state } = useLocation();
     const [signUp] = useSignUpMutation();
     const { register, handleSubmit, setError, formState } = useForm({
         resolver: zodResolver(schema),
@@ -63,7 +64,7 @@ function SignUpPage() {
                 return;
             }
             toast.success("Account created. You can log in now.");
-            navigate("/login");
+            navigate("/login", { state });
         }
     );
 

@@ -17,6 +17,8 @@ import ExpensesPage from "./features/expenses/ExpensesPage";
 import ManageFriendsPage from "./features/friends/ManageFriendsPage";
 import PremiumPage from "./features/premium/PremiumPage";
 import ProfilePage from "./features/profile/ProfilePage";
+import InvitationPage from "./features/sharing/InvitationPage";
+import SharingPage from "./features/sharing/SharingPage";
 
 function RequireUser() {
     const user = useAppSelector(selectUser);
@@ -55,11 +57,13 @@ function App() {
                     />
                     <Route path="profile" element={<ProfilePage />} />
                     <Route path="premium" element={<PremiumPage />} />
+                    <Route path="sharing" element={<SharingPage />} />
                 </Route>
                 <Route element={<GuestsOnly />}>
                     <Route path="login" element={<LoginPage />} />
                     <Route path="signup" element={<SignUpPage />} />
                 </Route>
+                <Route path="invitation/:token" element={<InvitationPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
         </BrowserRouter>

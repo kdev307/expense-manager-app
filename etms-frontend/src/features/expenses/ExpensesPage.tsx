@@ -1,11 +1,13 @@
 import { ChevronLeft, ChevronRight, Plus, SearchX } from "lucide-react";
 import { useSearchParams } from "react-router";
+import { useAppSelector } from "@/app/hooks";
 import EmptyState from "@/components/EmptyState";
 import LoadError from "@/components/LoadError";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { selectActiveAccount } from "../sharing/activeAccountSlice";
 import ExpenseDialogs from "./ExpenseDialogs";
 import ExpenseFilters, { type Filters } from "./ExpenseFilters";
 import ExpenseList from "./ExpenseList";
@@ -14,6 +16,8 @@ import { formatAmount } from "./format";
 import { useExpenseDialogs } from "./useExpenseDialogs";
 
 function ExpensesPage() {
+    const account = useAppSelector(selectActiveAccount);
+    const canEdit = account?.canEdit ?? true;
     const dialogs = useExpenseDialogs();
     // Kept in the address, so a view survives a reload and can be bookmarked
     const [params, setParams] = useSearchParams();
@@ -28,15 +32,16 @@ function ExpensesPage() {
     const { sort, ...narrowing } = filters;
     const isFiltered = Object.values(narrowing).some(Boolean);
 
+    const query = {
+        search: filters.search,
+        category: filters.category,
+        date_from: filters.from,
+        date_to: filters.to,
+        ordering: sort,
+        account: account?.id,
+    };
     const { data, currentData, isError, isFetching, refetch } =
-        useGetExpensesQuery({
-            search: filters.search,
-            category: filters.category,
-            date_from: filters.from,
-            date_to: filters.to,
-            ordering: sort,
-            page: Number(get("page")) || 1,
-        });
+        useGetExpensesQuery({ ...query, page: Number(get("page")) || 1 });
 
     const update = (changes: Record<string, string>) =>
         setParams(
@@ -71,10 +76,12 @@ function ExpensesPage() {
                             : "Everything you have spent"}
                     </p>
                 </div>
-                <Button onClick={() => dialogs.openForm(null)}>
-                    <Plus />
-                    Add expense
-                </Button>
+                {canEdit && (
+                    <Button onClick={() => dialogs.openForm(null)}>
+                        <Plus />
+                        Add expense
+                    </Button>
+                )}
             </div>
 
             <ExpenseFilters
@@ -99,6 +106,7 @@ function ExpensesPage() {
                     {data.count > 0 ? (
                         <ExpenseList
                             expenses={data.results}
+                            canEdit={canEdit}
                             onEdit={dialogs.openForm}
                             onDelete={dialogs.setDeleting}
                         />

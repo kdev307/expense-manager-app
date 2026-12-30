@@ -11,6 +11,7 @@ import authSlice, {
     userUpdated,
 } from "../features/auth/authSlice";
 import { saveSession } from "../features/auth/session";
+import activeAccountSlice from "../features/sharing/activeAccountSlice";
 import { api } from "./api";
 
 const listener = createListenerMiddleware();
@@ -18,6 +19,7 @@ const listener = createListenerMiddleware();
 export const store = configureStore({
     reducer: {
         [authSlice.name]: authSlice.reducer,
+        [activeAccountSlice.name]: activeAccountSlice.reducer,
         [api.reducerPath]: api.reducer,
     },
     middleware: (getDefaultMiddleware) =>
