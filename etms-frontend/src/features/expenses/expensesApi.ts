@@ -102,6 +102,14 @@ const expensesApi = api.injectEndpoints({
             }),
             invalidatesTags: ["Expense"],
         }),
+        // Not a query, as the file should not stay in the cache
+        exportExpenses: build.mutation<string, ExpenseQuery>({
+            query: (query) => ({
+                url: "/api/expenses/export/",
+                params: toParams(query),
+                responseHandler: "text",
+            }),
+        }),
     }),
 });
 
@@ -111,4 +119,5 @@ export const {
     useAddExpenseMutation,
     useUpdateExpenseMutation,
     useDeleteExpenseMutation,
+    useExportExpensesMutation,
 } = expensesApi;

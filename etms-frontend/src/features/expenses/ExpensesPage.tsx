@@ -11,6 +11,7 @@ import { selectActiveAccount } from "../sharing/activeAccountSlice";
 import ExpenseDialogs from "./ExpenseDialogs";
 import ExpenseFilters, { type Filters } from "./ExpenseFilters";
 import ExpenseList from "./ExpenseList";
+import ExportButton from "./ExportButton";
 import { useGetExpensesQuery } from "./expensesApi";
 import { formatAmount } from "./format";
 import { useExpenseDialogs } from "./useExpenseDialogs";
@@ -76,12 +77,15 @@ function ExpensesPage() {
                             : "Everything you have spent"}
                     </p>
                 </div>
-                {canEdit && (
-                    <Button onClick={() => dialogs.openForm(null)}>
-                        <Plus />
-                        Add expense
-                    </Button>
-                )}
+                <div className="flex gap-2">
+                    <ExportButton query={query} />
+                    {canEdit && (
+                        <Button onClick={() => dialogs.openForm(null)}>
+                            <Plus />
+                            Add expense
+                        </Button>
+                    )}
+                </div>
             </div>
 
             <ExpenseFilters

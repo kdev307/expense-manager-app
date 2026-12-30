@@ -1,17 +1,20 @@
+import csv
 from datetime import date
 
 from django.db.models import F, Min, Sum
+from django.http import HttpResponse
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
 from rest_framework.exceptions import ValidationError
 from rest_framework.filters import SearchFilter
-from rest_framework.permissions import SAFE_METHODS
+from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from sharing.access import ACCOUNT_PARAMETER, get_account
+from users.permissions import IsPremium
 
 from .filters import ExpenseFilter, StableOrderingFilter
 from .models import Category, Expense
@@ -57,6 +60,30 @@ class ExpenseListCreate(OwnExpensesMixin, FilteredExpensesMixin, generics.ListCr
 
     def perform_create(self, serializer):
         serializer.save(user=self.get_account())
+
+
+@extend_schema(parameters=[ACCOUNT_PARAMETER], responses={(200, "text/csv"): str})
+class ExpenseExport(OwnExpensesMixin, FilteredExpensesMixin, generics.ListAPIView):
+    """All matching expenses as a CSV file. Needs premium."""
+
+    permission_classes = [IsAuthenticated, IsPremium]
+    pagination_class = None
+
+    def list(self, request, *args, **kwargs):
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="expenses.csv"'
+        response.write("\ufeff") # Makes Excel read it as UTF-8
+        writer = csv.writer(response)
+        writer.writerow(["Date", "Title", "Category", "Amount"])
+        for expense in self.filter_queryset(self.get_queryset()):
+            category = expense.category.name if expense.category else "Other"
+            writer.writerow([expense.date, as_text(expense.title or ""), as_text(category), expense.amount])
+        return response
+
+
+def as_text(value):
+    # Spreadsheets run cells that start like a formula, and others may have typed it
+    return f"'{value}" if value.lstrip().startswith(("=", "+", "-", "@")) else value
 
 
 @extend_schema(parameters=[ACCOUNT_PARAMETER])

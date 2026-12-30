@@ -102,7 +102,7 @@ class ConnectionTests(SharingTestCase):
 
     def test_report_access_does_not_open_the_account(self):
         self.connect("report")
-        for path in ["/api/expenses/", "/api/expenses/summary/"]:
+        for path in ["/api/expenses/", "/api/expenses/summary/", "/api/expenses/export/"]:
             with self.subTest(path=path):
                 self.client.force_authenticate(self.parent)
                 self.assertEqual(self.client.get(path, {"account": self.child.id}).status_code, 404)
@@ -229,3 +229,16 @@ class PremiumTests(SharingTestCase):
         admin = self.create_user("admin@example.com", role="admin")
         self.client.force_authenticate(admin)
         self.assertEqual(self.client.delete("/users/premium/").data["role"], "admin")
+
+    def test_export(self):
+        self.client.force_authenticate(self.child)
+        self.assertEqual(self.client.get("/api/expenses/export/").status_code, 403)
+        Expense.objects.create(user=self.parent, title="=1+1", amount=5, date="2026-01-02")
+        Expense.objects.create(user=self.parent, title="Café", category=self.food, amount=7, date="2026-01-03")
+        self.client.force_authenticate(self.parent)
+        response = self.client.get("/api/expenses/export/")
+        self.assertEqual(
+            response.content.decode("utf-8-sig").splitlines(),
+            ["Date,Title,Category,Amount", "2026-01-03,Café,Food,7.00", "2026-01-02,'=1+1,Other,5.00"],
+        )
+        self.assertEqual(len(self.client.get("/api/expenses/export/", {"search": "caf"}).content.splitlines()), 2)

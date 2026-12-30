@@ -679,4 +679,17 @@ test.describe("premium and sharing", () => {
         await expect(other.getByText("This invitation has ended")).toBeVisible();
         await other.context().close();
     });
+
+    test("expenses can be exported", async ({ page }) => {
+        await startLoggedIn(page);
+        await addExpense(page, "Café", "120", "Food");
+        await page.goto("/expenses");
+        await page.getByRole("link", { name: "Export" }).click();
+        await page.getByRole("button", { name: "Upgrade" }).click();
+        await page.getByRole("link", { name: "Expenses", exact: true }).click();
+        const download = page.waitForEvent("download");
+        await page.getByRole("button", { name: "Export" }).click();
+        const file = readFileSync(await (await download).path(), "utf8");
+        expect(file).toMatch(/^\uFEFFDate,Title,Category,Amount\r\n.*,Café,Food,120\.00/);
+    });
 });
