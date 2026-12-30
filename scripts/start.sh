@@ -35,7 +35,7 @@ for port in "$BACKEND_PORT" "$FRONTEND_PORT"; do
 done
 
 docker compose -f "$ROOT/docker-compose.yml" --env-file "$BACKEND/.env" up -d --wait \
-    || die "PostgreSQL did not start. Check that Docker is running."
+    || die "PostgreSQL and Mailpit did not start. Check that Docker is running."
 
 backend_pid=""
 frontend_pid=""
@@ -72,6 +72,7 @@ set +m
 cat <<INFO
 App: http://localhost:$FRONTEND_PORT
 API: http://localhost:$BACKEND_PORT
+Emails: http://localhost:8026
 Press Ctrl+C to stop both servers.
 INFO
 

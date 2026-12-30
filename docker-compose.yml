@@ -1,4 +1,4 @@
-# PostgreSQL for local development. The scripts start it with:
+# PostgreSQL and Mailpit for local development. The scripts start them with:
 #   docker compose --env-file etmsBackend/.env up -d --wait
 name: expense-manager
 
@@ -19,6 +19,14 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+
+  # Catches every email the app sends. Read them at http://localhost:8026
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1026:1025" # SMTP. Not the default port, which is often in use
+      - "127.0.0.1:8026:8025"
 
 volumes:
   db-data:

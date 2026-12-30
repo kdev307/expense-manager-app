@@ -53,9 +53,9 @@ else
     echo "Created etms-frontend/.env"
 fi
 
-step "Starting PostgreSQL"
+step "Starting PostgreSQL and Mailpit"
 docker compose -f "$ROOT/docker-compose.yml" --env-file "$BACKEND/.env" up -d --wait \
-    || die "PostgreSQL did not start. If its port is in use, change DJANGO_DB_PORT in etmsBackend/.env and run this again."
+    || die "PostgreSQL or Mailpit did not start. If the database port is in use, change DJANGO_DB_PORT in etmsBackend/.env and run this again."
 
 step "Preparing the database"
 (cd "$BACKEND" && .venv/bin/python manage.py migrate) \

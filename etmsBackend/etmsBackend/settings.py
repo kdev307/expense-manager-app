@@ -212,6 +212,21 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
+# Used for links in emails
+FRONTEND_URL = env('DJANGO_FRONTEND_URL', default='http://localhost:5173').rstrip('/')
+
+# Defaults to Mailpit, which docker-compose.yml starts for development. It
+# catches every email and shows them at http://localhost:8026
+EMAIL_BACKEND = env('DJANGO_EMAIL_BACKEND', default='django.core.mail.backends.smtp.EmailBackend')
+EMAIL_FILE_PATH = env('DJANGO_EMAIL_FILE_PATH', default=None) # Only for the file backend, in browser tests
+EMAIL_HOST = env('DJANGO_EMAIL_HOST', default='localhost')
+EMAIL_PORT = env.int('DJANGO_EMAIL_PORT', default=1026)
+EMAIL_HOST_USER = env('DJANGO_EMAIL_USER', default='')
+EMAIL_HOST_PASSWORD = env('DJANGO_EMAIL_PASSWORD', default='')
+EMAIL_USE_TLS = env.bool('DJANGO_EMAIL_USE_TLS', default=False)
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = env('DJANGO_EMAIL_FROM', default='Expense Manager <no-reply@example.com>')
+
 # Optional. "Continue with Google" is only offered when this is set.
 GOOGLE_CLIENT_ID = env('DJANGO_GOOGLE_CLIENT_ID', default='')
 
@@ -220,7 +235,7 @@ UNFOLD = {
     'SITE_HEADER': 'Expense Manager',
     'SITE_SUBHEADER': 'Administration',
     'SITE_SYMBOL': 'receipt_long',
-    'SITE_URL': env('DJANGO_FRONTEND_URL', default='http://localhost:5173'),
+    'SITE_URL': FRONTEND_URL,
     'DASHBOARD_CALLBACK': 'etmsBackend.admin_dashboard.add_statistics',
     'COLORS': {
         'primary': {
