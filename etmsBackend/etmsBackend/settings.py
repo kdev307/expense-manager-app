@@ -227,6 +227,9 @@ EMAIL_USE_TLS = env.bool('DJANGO_EMAIL_USE_TLS', default=False)
 EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = env('DJANGO_EMAIL_FROM', default='Expense Manager <no-reply@example.com>')
 
+# Lets anyone switch premium on for free, as there is no payment yet
+DEMO_PREMIUM = env.bool('DJANGO_DEMO_PREMIUM', default=DEBUG)
+
 # Optional. "Continue with Google" is only offered when this is set.
 GOOGLE_CLIENT_ID = env('DJANGO_GOOGLE_CLIENT_ID', default='')
 

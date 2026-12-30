@@ -6,6 +6,9 @@ export interface User {
     role: "admin" | "normal" | "premium";
 }
 
+// Admins can use everything
+export const hasPremium = ({ role }: User) => role !== "normal";
+
 export interface Session {
     access: string;
     refresh: string;

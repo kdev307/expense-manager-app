@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { loggedOut } from "./authSlice";
 import { stopAutoLogin } from "./devLogin";
-import type { User } from "./session";
+import { hasPremium, type User } from "./session";
 
 const roleLabels = { admin: "Admin", premium: "Premium", normal: null };
 
@@ -60,15 +60,10 @@ function AccountMenu({ user }: { user: User }) {
                     <UserRound />
                     Profile
                 </DropdownMenuItem>
-                {user.role === "normal" && (
-                    <DropdownMenuItem disabled>
-                        <BadgeCheck />
-                        Get Premium
-                        <Badge variant="secondary" className="ml-auto">
-                            Soon
-                        </Badge>
-                    </DropdownMenuItem>
-                )}
+                <DropdownMenuItem render={<Link to="/premium" />}>
+                    <BadgeCheck />
+                    {hasPremium(user) ? "Premium" : "Get Premium"}
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={logOut}>
                     <LogOut />
                     Log out

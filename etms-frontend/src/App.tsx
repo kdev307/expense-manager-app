@@ -15,6 +15,7 @@ import SignUpPage from "./features/auth/SignUpPage";
 import DashboardPage from "./features/expenses/DashboardPage";
 import ExpensesPage from "./features/expenses/ExpensesPage";
 import ManageFriendsPage from "./features/friends/ManageFriendsPage";
+import PremiumPage from "./features/premium/PremiumPage";
 import ProfilePage from "./features/profile/ProfilePage";
 
 function RequireUser() {
@@ -53,6 +54,7 @@ function App() {
                         element={<ManageFriendsPage />}
                     />
                     <Route path="profile" element={<ProfilePage />} />
+                    <Route path="premium" element={<PremiumPage />} />
                 </Route>
                 <Route element={<GuestsOnly />}>
                     <Route path="login" element={<LoginPage />} />

@@ -1,7 +1,8 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
-# Create your models here.
+# Admins can use everything
+PREMIUM_ROLES = ['premium', 'admin']
 
 class User(AbstractUser):
     ROLE_CHOICES = (('admin','Admin'), ('normal', 'Normal'), ('premium', 'Premium'))
@@ -19,4 +20,9 @@ class User(AbstractUser):
     )
     # Google's permanent ID for the user. Emails can change, this does not.
     google_id = models.CharField(max_length=255, unique=True, null=True, blank=True, editable=False)
-    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='normal') 
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='normal')
+
+    @property
+    def is_premium(self):
+        return self.role in PREMIUM_ROLES
+

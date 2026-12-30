@@ -7,6 +7,7 @@ export interface Profile extends User {
     last_name: string;
     has_password: boolean; // False for accounts that only use Google
     uses_google: boolean;
+    can_upgrade: boolean;
     date_joined: string;
 }
 
@@ -46,6 +47,20 @@ const profileApi = api.injectEndpoints({
                 }
             },
         }),
+        setPremium: build.mutation<User, boolean>({
+            query: (enabled) => ({
+                url: "/users/premium/",
+                method: enabled ? "POST" : "DELETE",
+            }),
+            invalidatesTags: (_, error) => (error ? [] : ["Profile"]),
+            async onQueryStarted(_, { dispatch, queryFulfilled }) {
+                try {
+                    dispatch(userUpdated((await queryFulfilled).data));
+                } catch {
+                    // The page shows the error
+                }
+            },
+        }),
         // Logs out other devices, and returns a new session for this one
         changePassword: build.mutation<Session, ChangePasswordRequest>({
             query: (body) => ({
@@ -68,5 +83,6 @@ const profileApi = api.injectEndpoints({
 export const {
     useGetProfileQuery,
     useUpdateProfileMutation,
+    useSetPremiumMutation,
     useChangePasswordMutation,
 } = profileApi;

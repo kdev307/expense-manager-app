@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
@@ -32,17 +33,21 @@ class ProfileSerializer(UserSerializer):
     current_password = serializers.CharField(write_only=True, required=False, trim_whitespace=False)
     has_password = serializers.BooleanField(source='has_usable_password', read_only=True)
     uses_google = serializers.SerializerMethodField()
+    can_upgrade = serializers.SerializerMethodField(help_text='Whether premium can be switched on')
 
     class Meta(UserSerializer.Meta):
         fields = [
             *UserSerializer.Meta.fields, 'first_name', 'last_name',
-            'has_password', 'uses_google', 'date_joined', 'current_password',
+            'has_password', 'uses_google', 'can_upgrade', 'date_joined', 'current_password',
         ]
         read_only_fields = ['username', 'role', 'date_joined']
         extra_kwargs = {
             'first_name': {'required': True, 'allow_blank': False},
             'last_name': {'required': True, 'allow_blank': False},
         }
+
+    def get_can_upgrade(self, user) -> bool:
+        return settings.DEMO_PREMIUM and not user.is_premium
 
     def get_uses_google(self, user) -> bool:
         return bool(user.google_id)

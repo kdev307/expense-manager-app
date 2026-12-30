@@ -2,7 +2,7 @@ from django.conf import settings
 from django.contrib.auth.models import update_last_login
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import generics, serializers
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -51,6 +51,28 @@ class ChangePasswordView(APIView):
         request.user.save(update_fields=['password'])
         # Older tokens stop working, so this device needs new ones
         return Response(session_for(request.user))
+
+
+class PremiumView(APIView):
+    """Switches premium on and off. A demo: there is no payment yet."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=None, responses=UserSerializer)
+    def post(self, request):
+        if not settings.DEMO_PREMIUM:
+            raise PermissionDenied('Premium cannot be bought yet.')
+        return self.set_role(request.user, 'premium')
+
+    @extend_schema(responses=UserSerializer)
+    def delete(self, request):
+        return self.set_role(request.user, 'normal')
+
+    def set_role(self, user, role):
+        if user.role != 'admin': # Admins have premium already
+            user.role = role
+            user.save(update_fields=['role'])
+        return Response(UserSerializer(user).data)
 
 
 class RegisterUserView(generics.CreateAPIView):
