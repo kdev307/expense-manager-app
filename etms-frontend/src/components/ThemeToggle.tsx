@@ -1,20 +1,53 @@
-import { Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const themes = [
+    { value: "light", label: "Light", Icon: Sun },
+    { value: "dark", label: "Dark", Icon: Moon },
+    { value: "system", label: "System", Icon: Monitor }, // Follows the device
+];
 
 function ThemeToggle() {
-    const { resolvedTheme, setTheme } = useTheme();
-    const next = resolvedTheme === "dark" ? "light" : "dark";
+    const { theme, setTheme } = useTheme();
+    const { label, Icon } =
+        themes.find(({ value }) => value === theme) ?? themes[2];
 
     return (
-        <Button
-            variant="ghost"
-            size="icon"
-            aria-label={`Switch to ${next} theme`}
-            onClick={() => setTheme(next)}
-        >
-            {next === "dark" ? <Moon /> : <Sun />}
-        </Button>
+        <DropdownMenu>
+            <DropdownMenuTrigger
+                render={
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Theme: ${label}`}
+                    />
+                }
+            >
+                <Icon />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+                    {themes.map(({ value, label, Icon }) => (
+                        <DropdownMenuRadioItem
+                            key={value}
+                            value={value}
+                            closeOnClick
+                        >
+                            <Icon />
+                            {label}
+                        </DropdownMenuRadioItem>
+                    ))}
+                </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }
 

@@ -548,3 +548,22 @@ test.describe("profile", () => {
         await other.context().close();
     });
 });
+
+test("the theme can follow the device", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/login");
+    const root = page.locator("html");
+    await expect(root).toHaveClass(/dark/);
+    const choose = async (theme: string) => {
+        await page.getByRole("button", { name: /^Theme/ }).click();
+        await page.getByRole("menuitemradio", { name: theme }).click();
+    };
+    await choose("Light");
+    await expect(root).not.toHaveClass(/dark/);
+    await page.reload();
+    await expect(root).not.toHaveClass(/dark/);
+    await choose("System");
+    await expect(root).toHaveClass(/dark/);
+    await page.emulateMedia({ colorScheme: "light" });
+    await expect(root).not.toHaveClass(/dark/);
+});
